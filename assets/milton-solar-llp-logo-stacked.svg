@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 430" role="img" aria-labelledby="title">
+  <title id="title">MILTON Solar LLP</title>
+  <g transform="translate(49 22) scale(1.03) translate(7 3)" fill="#a2a3aa">
+    <path d="M5 0h210v260h-18V18H23v242H5zM65 160h18v100H65zM96 80h18v180H96zM127 160h18v100h-18z"/>
+  </g>
+  <g transform="translate(49 22) scale(1.03)" fill="#202575">
+    <path d="M5 0h210v260h-18V18H23v242H5zM65 160h18v100H65zM96 80h18v180H96zM127 160h18v100h-18z"/>
+  </g>
+  <g transform="translate(1.5 1.5)" fill="#a2a3aa">
+    <text x="22" y="353" font-family="Arial, Helvetica, sans-serif" font-size="55" font-weight="700" letter-spacing="7">MILTON</text>
+    <rect x="23" y="369" width="274" height="8"/>
+    <text x="52" y="423" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" letter-spacing="12">Solar LLP</text>
+  </g>
+  <g fill="#202575">
+    <text x="22" y="353" font-family="Arial, Helvetica, sans-serif" font-size="55" font-weight="700" letter-spacing="7">MILTON</text>
+    <rect x="23" y="369" width="274" height="8"/>
+    <text x="52" y="423" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" letter-spacing="12">Solar LLP</text>
+  </g>
+</svg>
