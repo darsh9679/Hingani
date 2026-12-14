@@ -18,7 +18,9 @@ npm run preview
 
 ## Site settings
 
-Copy `.env.example` to `.env.local` and set the real contact values before launch. Leave `VITE_ENQUIRY_ENDPOINT` empty to keep the current WhatsApp handoff. When Zoho CRM is connected, point it at a server endpoint; keep Zoho OAuth credentials on that server, not in this frontend.
+Copy `.env.example` to `.env.local` to configure the sales phone and WhatsApp links. These links are hidden when their numbers are blank.
+
+The contact and brochure forms use the same Zoho CRM webform. In Zoho, register the deployed website as a Form Location URL and keep **Splash Message** as the action on submission. The brochure link appears after Zoho confirms the enquiry.
 
 The existing event names (`data-ev`) are retained for future GTM, GA4, Google Ads, and Meta Pixel wiring. `VITE_GA_ID` remains optional and loads only after analytics consent.
 

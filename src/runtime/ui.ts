@@ -52,8 +52,6 @@ return cache[ky]=`url("data:image/svg+xml,${encodeURIComponent(s)}")`}
 const img=(e:HTMLElement,i:number)=>{const mobile=matchMedia("(max-width:760px)").matches,hero=Boolean(e.closest(".hero")),mobileHero=hero&&mobile,desktopHero=hero&&!mobile,loc=e.closest<HTMLElement>(".lc-c")?.dataset.location,locPhoto=loc?LOCATION_PHOTOS[loc]:undefined,p=locPhoto?(mobile?locPhoto.mobile:locPhoto.wide):mobileHero?"assets/milton-mobile-hero.jpg":desktopHero?"assets/milton-hero-desktop-v2.jpg":PHOTOS[e.dataset.photo||""]||PHOTOS[i],src=p?`url("${new URL(p,document.baseURI).href}")`:scene(i);if(e.classList.contains("pn")){e.style.backgroundImage="none";e.style.setProperty("--panel-image",src)}else e.style.backgroundImage=src};
 $("[data-s]").forEach(e=>{if(e.tagName!=="LI")img(e,+(e.dataset.s||"0"))});
 addEventListener("resize",()=>{const hero=document.querySelector<HTMLElement>(".hero>.im");if(hero)img(hero,+(hero.dataset.s||"0"));document.querySelectorAll<HTMLElement>(".lc-c>.im").forEach(e=>img(e,+(e.dataset.s||"0")))});
-const heroVisibility=new IntersectionObserver(([entry])=>B.classList.toggle("hero-in",entry.isIntersecting),{threshold:0.01});
-heroVisibility.observe($1<HTMLElement>(".hero"));
 function split(el:HTMLElement){[...el.childNodes].forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const f=document.createDocumentFragment();(n.textContent||"").split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement("span");s.className="w";s.textContent=t;f.append(s)});n.replaceWith(f)}else if(n instanceof HTMLElement&&n.classList.contains("inl"))n.classList.add("w")})}
 $(".rv .rs-ln").forEach(split);const headings=$<HTMLElement & {_w?:HTMLElement[]}>(".rv");headings.forEach(h=>{split(h);h._w=$(".w",h)});
 $(".spl").forEach(h=>{const x=h.textContent||"";h.setAttribute("aria-label",x);h.innerHTML=[...x].map((c,i)=>`<i aria-hidden="true" style="--d:${i}">${c===" "?"&nbsp;":c}</i>`).join("")});
@@ -72,10 +70,35 @@ $("[data-n].num").forEach(e=>io.observe(e));
 const pn=$(".pn");pn.forEach(p=>{const on=()=>pn.forEach(x=>{x.classList.toggle("on",x===p);x.setAttribute("aria-expanded",String(x===p))});p.onclick=on;p.onfocus=on;p.onmouseenter=()=>{if(matchMedia("(hover:hover)").matches)on()}});
 const li=$(".faq li"),fi=$1<HTMLElement>(".fim");
 li.forEach(l=>{const trigger=l.firstElementChild as HTMLElement;trigger.onclick=()=>{const o=l.classList.contains("on");li.forEach(x=>{x.classList.remove("on");(x.firstElementChild as HTMLElement).setAttribute("aria-expanded","false")});if(!o){l.classList.add("on");trigger.setAttribute("aria-expanded","true");fi.style.opacity="0";setTimeout(()=>{fi.dataset.s=l.dataset.s||"";img(fi,+(l.dataset.s||"0"));(fi.firstElementChild as HTMLElement).textContent=l.dataset.c||"";fi.style.opacity="1"},300)}}});
-if(matchMedia("(hover:hover)").matches){const cu=$(".cur")[0];let cx=0,cy=0,tx=0,ty=0;
-addEventListener("pointermove",e=>{tx=e.clientX;ty=e.clientY});
-(function m(){cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;cu.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(m)})();
-document.addEventListener("pointerover",e=>{const t=e.target instanceof Element?e.target.closest<HTMLElement>("[data-cur]"):null;cu.classList.toggle("big",!!t);cu.textContent=t?.dataset.cur||''})}
+if (matchMedia("(hover:hover)").matches) {
+  const cursor = $1<HTMLElement>(".cur");
+  let x = 0, y = 0, targetX = 0, targetY = 0;
+  let cursorVisible = false;
+  addEventListener("pointermove", (event) => {
+    targetX = event.clientX;
+    targetY = event.clientY;
+    const target = event.target instanceof Element ? event.target : null;
+    const showCue = target && !target.closest(".pjl") ? target.closest<HTMLElement>("[data-cur]") : null;
+    if (showCue && !cursorVisible) {
+      x = targetX;
+      y = targetY;
+    }
+    cursorVisible = Boolean(showCue);
+    cursor.classList.toggle("big", cursorVisible);
+    cursor.textContent = showCue?.dataset.cur || "";
+  });
+  document.documentElement.addEventListener("pointerleave", () => {
+    cursorVisible = false;
+    cursor.classList.remove("big");
+  });
+  function moveCursor() {
+    x += (targetX - x) * .18;
+    y += (targetY - y) * .18;
+    if (cursorVisible) cursor.style.transform = `translate(${x}px,${y}px)`;
+    requestAnimationFrame(moveCursor);
+  }
+  requestAnimationFrame(moveCursor);
+}
 const L=(a:number,b:number,t:number)=>a+(b-a)*t,cl=(v:number,a=0,b=1)=>Math.min(b,Math.max(a,v)),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,fx:Array<(dt:number)=>void>=[];let pjr:()=>void=()=>{},lt=performance.now();(function lp(n:number){requestAnimationFrame(lp);const dt=Math.min(.05,(n-lt)/1e3);lt=n;fx.forEach(f=>{try{f(dt)}catch(e){}})})(lt);
 /* Residence parallax + Location pinned track: one smoothed loop */
 {const ss=(a:number,b:number,x:number)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},par=$<HTMLElement & {_y?:number}>('[data-p]'),hs=$1<HTMLElement>('.lc'),trk=$1<HTMLElement>('.lc-t'),cs=$('.lc-c'),stk=$1<HTMLElement>('.lc-k'),rn=$1<HTMLElement>('.lc-n'),pf=$1<HTMLElement>('.lc-pg b'),fg=$1<SVGCircleElement>('.lc-ring .fg'),el=$1<HTMLElement>('.lc-el'),vt=$1<HTMLElement>('.lc-v'),RO=['I','II','III'],N=cs.length;let sp=0,ai=-1,fs=1;
@@ -137,7 +160,131 @@ pf.style.transform=`scaleX(${cl(x/(N-1)).toFixed(3)})`;fg.style.strokeDashoffset
 
 $('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=nt?'dark':'light';const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=nt?'#08090a':'#efede8';b.setAttribute('aria-pressed',String(!!nt));(b.firstElementChild as HTMLElement).textContent=nt?'Dusk':'Night';$('[data-s]').forEach(e=>{if(e.tagName!=='LI')img(e,+(e.dataset.s||"0"))});pjr()});
 {const r=$1<HTMLAnchorElement>('.rot'),s=r.firstElementChild as SVGElement;let a=0,k=1;fx.push(dt=>{const target=r.matches(':hover,:focus-visible')?4:1;k+=(target-k)*(1-Math.exp(-dt*8));if(!RM){a=(a+dt*360/14*k)%360;s.style.transform=`rotate(${a}deg)`}})}
-{const T: Array<[string,string,string,[string,string][],number,string]>=[['EWS Row Home','A home of your own.','Compact row homes, thoughtfully planned for essential family living.',[['484 sq ft','built-up'],['420 sq ft','carpet area'],['EWS','row home']],29,'M3 11l9-7 9 7v9H3z'],['LIG Apartment','G+3 low-rise living.','A practical two-bedroom layout with distinct living, dining, kitchen and utility spaces.',[['645 sq ft','unit size'],['520 sq ft','carpet area'],['G+3','low-rise']],28,'M5 21V7h6v14M11 21V11h8v10M3 21h18'],['Amenities','Every Moment, Enriched.','Planned shared spaces include a park and jogging track, with a supermarket, mini theatre and health club.',[['Supermarket','Daily needs'],['Mini Theatre','30-seater'],['Health Club','Wellness']],38,'M3 21h18M5 8l7-4 7 4v13H5zM9 12h6M9 16h6'],['BUNGALOW','Your Own Bungalow. Your Own World.','Experience elegant villas offering privacy, luxury, and exceptional living.',[['Private','garden'],['Open-plan','living'],['Pool','terrace']],40,'M3 20h18M5 20v-8l7-6 7 6v8M10 20v-5h4v5M17 9V5h2v6']],tb=$1<HTMLElement>('.tb'),tp=$1<HTMLElement>('.tp'),bm=$1<SVGPathElement>('.bm path');tb.innerHTML=T.map((t,i)=>`<button role='tab' id='t${i}' aria-controls='residence-panel' aria-label='${t[0]}'><svg viewBox='0 0 24 24'><path d='${t[5]}'/></svg><span>${['EWS','LIG','Amenities','Bungalow'][i]}</span></button>`).join('');const bt=[...tb.children] as HTMLButtonElement[];let sl=0,x1=0,x2=0,v1=0,v2=0,g1=0,g2=0,k1=.2,k2=.2;const geo=()=>{const b=bt[sl];g1=b.offsetLeft+6;g2=b.offsetLeft+b.offsetWidth-6};function pk(i:number,f=false){const d=i>sl;sl=i;bt.forEach((b,j)=>{b.setAttribute('aria-selected',String(j===i));b.tabIndex=j==i?0:-1});geo();k1=d?.07:.2;k2=d?.2:.07;if(f||RM){x1=g1;x2=g2}const t=T[i];tp.setAttribute('aria-labelledby','t'+i);tp.innerHTML=`<div><h3>${t[0]}.<br>${t[1]}</h3><p>${t[2]}</p><dl>${t[3].map(s=>`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`).join('')}</dl><button class='pill' type='button' data-enq='${t[0]}' data-ev='residence_cta'>Get price &amp; plan <span>→</span></button></div><div class='im' data-s='${t[4]}'></div>`;img(tp.lastElementChild as HTMLElement,t[4]);tp.classList.remove('in');void tp.offsetWidth;tp.classList.add('in')}bt.forEach((b,i)=>b.onclick=()=>pk(i));tb.onkeydown=e=>{const n=bt.length,j={ArrowRight:(sl+1)%n,ArrowLeft:(sl+n-1)%n,Home:0,End:n-1}[e.key];if(j!=null){e.preventDefault();pk(j);bt[j].focus()}};fx.push(dt=>{const s=dt*60,W=tb.offsetWidth,f=14,c=18,q=Math.pow(.72,s);v1=(v1+(g1-x1)*k1*s)*q;x1+=v1*s;v2=(v2+(g2-x2)*k2*s)*q;x2+=v2*s;bm.setAttribute('d',`M0 56H${x1-f}Q${x1} 56 ${x1} ${56-f}V${6+c}Q${x1} 6 ${x1+c} 6H${x2-c}Q${x2} 6 ${x2} ${6+c}V${56-f}Q${x2} 56 ${x2+f} 56H${W}V57H0Z`)});addEventListener('resize',()=>{geo();x1=g1;x2=g2});pk(0,true)}
+{
+  const residences = [
+    {
+      title: "EWS Row Home",
+      label: "EWS",
+      subtitle: "A home of your own.",
+      description: "Compact row homes, thoughtfully planned for essential family living.",
+      details: [["484 sq ft", "built-up"], ["420 sq ft", "carpet area"], ["EWS", "row home"]],
+      image: 29,
+      icon: "M3 11l9-7 9 7v9H3z",
+    },
+    {
+      title: "LIG Apartment",
+      label: "LIG",
+      subtitle: "G+3 low-rise living.",
+      description: "A practical two-bedroom layout with distinct living, dining, kitchen and utility spaces.",
+      details: [["645 sq ft", "unit size"], ["520 sq ft", "carpet area"], ["G+3", "low-rise"]],
+      image: 28,
+      icon: "M5 21V7h6v14M11 21V11h8v10M3 21h18",
+    },
+    {
+      title: "Amenities",
+      label: "Amenities",
+      subtitle: "Every Moment, Enriched.",
+      description: "Planned shared spaces include a park and jogging track, with a supermarket, mini theatre and health club.",
+      details: [["Supermarket", "Daily needs"], ["Mini Theatre", "30-seater"], ["Health Club", "Wellness"]],
+      image: 38,
+      icon: "M3 21h18M5 8l7-4 7 4v13H5zM9 12h6M9 16h6",
+    },
+    {
+      title: "Bungalow",
+      label: "Bungalow",
+      subtitle: "Your own bungalow. Your own world.",
+      description: "Explore the bungalow concept, with spaces designed for privacy and outdoor living.",
+      details: [["Private", "garden"], ["Open-plan", "living"], ["Pool", "terrace"]],
+      image: 40,
+      icon: "M3 20h18M5 20v-8l7-6 7 6v8M10 20v-5h4v5M17 9V5h2v6",
+    },
+  ];
+
+  const tabs = $1<HTMLElement>("#residence-types .tb");
+  const panel = $1<HTMLElement>("#residence-panel");
+  const background = $1<SVGPathElement>("#residence-types .bm path");
+  tabs.innerHTML = residences.map((residence, index) => `
+    <button type="button" role="tab" id="t${index}" aria-controls="residence-panel" aria-label="${residence.title}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${residence.icon}"/></svg>
+      <span>${residence.label}</span>
+    </button>`).join("");
+
+  const tabButtons = $<HTMLButtonElement>('[role="tab"]', tabs);
+  let activeIndex = 0;
+  let left = 0, right = 0, leftSpeed = 0, rightSpeed = 0;
+  let targetLeft = 0, targetRight = 0, leftEase = .2, rightEase = .2;
+
+  function updateTabBounds() {
+    const button = tabButtons[activeIndex];
+    targetLeft = button.offsetLeft + 6;
+    targetRight = button.offsetLeft + button.offsetWidth - 6;
+  }
+
+  function selectResidence(index: number, immediate = false) {
+    const movingRight = index > activeIndex;
+    activeIndex = index;
+    tabButtons.forEach((button, buttonIndex) => {
+      const selected = buttonIndex === index;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+
+    updateTabBounds();
+    leftEase = movingRight ? .07 : .2;
+    rightEase = movingRight ? .2 : .07;
+    if (immediate || RM) {
+      left = targetLeft;
+      right = targetRight;
+    }
+
+    const residence = residences[index];
+    panel.setAttribute("aria-labelledby", tabButtons[index].id);
+    panel.innerHTML = `
+      <div>
+        <h3>${residence.title}.<br>${residence.subtitle}</h3>
+        <p>${residence.description}</p>
+        <dl>${residence.details.map(([value, label]) => `<div><dt>${value}</dt><dd>${label}</dd></div>`).join("")}</dl>
+        <button class="pill" type="button" data-enq="${residence.title}" data-ev="residence_cta">Get price &amp; plan <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="im" data-s="${residence.image}"></div>`;
+    img(panel.lastElementChild as HTMLElement, residence.image);
+    panel.classList.remove("in");
+    void panel.offsetWidth;
+    panel.classList.add("in");
+  }
+
+  tabButtons.forEach((button, index) => button.addEventListener("click", () => selectResidence(index)));
+  tabs.addEventListener("keydown", (event) => {
+    const count = tabButtons.length;
+    const index = {
+      ArrowRight: (activeIndex + 1) % count,
+      ArrowLeft: (activeIndex + count - 1) % count,
+      Home: 0,
+      End: count - 1,
+    }[event.key];
+    if (index === undefined) return;
+    event.preventDefault();
+    selectResidence(index);
+    tabButtons[index].focus();
+  });
+
+  fx.push((dt) => {
+    const step = dt * 60;
+    const damping = Math.pow(.72, step);
+    leftSpeed = (leftSpeed + (targetLeft - left) * leftEase * step) * damping;
+    rightSpeed = (rightSpeed + (targetRight - right) * rightEase * step) * damping;
+    left += leftSpeed * step;
+    right += rightSpeed * step;
+    background.setAttribute("d",
+      `M0 56H${left - 14}Q${left} 56 ${left} 42V24Q${left} 6 ${left + 18} 6H${right - 18}Q${right} 6 ${right} 24V42Q${right} 56 ${right + 14} 56H${tabs.offsetWidth}V57H0Z`);
+  });
+  addEventListener("resize", () => {
+    updateTabBounds();
+    left = targetLeft;
+    right = targetRight;
+  });
+  selectResidence(0, true);
+}
 {const P: Array<[string,string,number]>=[['Educational University','A place for learning and growth.',23],['Hospital','Healthcare within easy reach.',24],['Clubhouse','A shared place to meet and unwind.',25],['Mini supermarket','Planned daily essentials, close to home.',26],['Gym','Planned health club and fitness space.',27]],ls=$1<HTMLOListElement>('.pjl'),cv=$1<HTMLCanvasElement>('.pjv canvas'),pv=$1<HTMLElement>('.pjv'),c=cv.getContext('2d')!,W=cv.width,H=cv.height,sm=document.createElement('canvas'),sc=sm.getContext('2d')!,ims:Record<string,HTMLImageElement>={};let cur=0,tg=-1,pf=0;ls.innerHTML=P.map((p,i)=>`<li><button class='pr' data-cur='view'><i>0${i+1}</i><b>${p[0]}</b><span>${p[1]}</span></button></li>`).join('');const rows=Array.from(ls.querySelectorAll<HTMLButtonElement>('.pr'));const dr=(m,b)=>{if(!m.complete||!m.naturalWidth)return;const w=Math.max(1,W/b|0),h=Math.max(1,H/b|0),iw=m.naturalWidth,ih=m.naturalHeight,s=Math.max(w/iw,h/ih),a=w/s,d=h/s;sm.width=w;sm.height=h;sc.drawImage(m,(iw-a)/2,(ih-d)/2,a,d,0,0,w,h);c.imageSmoothingEnabled=false;c.drawImage(sm,0,0,w,h,0,0,W,H)};const ld=i=>{const k=i+'-'+nt;if(!ims[k]){const m=new Image();m.onload=()=>{if(tg<0&&P[cur][2]==i)dr(m,1)};m.src=PHOTOS[i]||scene(i).slice(5,-2);ims[k]=m}return ims[k]};pjr=()=>dr(ld(P[cur][2]),1);const pick=i=>{if(i==tg||(i==cur&&tg<0))return;tg=i;pf=0;rows.forEach((r,j)=>r.classList.toggle('on',j==i));$1('.pjc').textContent=P[i][0]+' — '+P[i][1];cv.setAttribute('aria-label',P[i][0]+'. '+P[i][1])};rows.forEach((r,i)=>{r.onclick=()=>pick(i);r.onfocus=()=>pick(i);r.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches)pick(i)}});P.forEach(p=>ld(p[2]));rows[0].classList.add('on');$1('.pjc').textContent=P[0][0]+' — '+P[0][1];cv.setAttribute('aria-label',P[0][0]+'. '+P[0][1]);fx.push(dt=>{if(tg<0)return;pf+=dt/(RM?.01:.9);const e=pf<.5?pf*2:Math.max(0,(1-pf)*2);if(pf>=.5)cur=tg;dr(ld(P[cur][2]),1+(Math.pow(e,1.5)*47|0));if(pf>=1){tg=-1;pjr()}});pv.onpointermove=e=>{const r=pv.getBoundingClientRect();cv.style.transform=`scale(1.06) translate(${((e.clientX-r.left)/r.width-.5)*-16}px,${((e.clientY-r.top)/r.height-.5)*-16}px)`};pv.onpointerleave=()=>cv.style.transform=''}
 {
   const G: Array<[number,string,string]>=[

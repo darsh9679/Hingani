@@ -14,6 +14,7 @@ interface EnquiryPayload {
 }
 
 type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+type EnquiryMode = "enquiry" | "brochure" | "brochure-ready";
 
 const all = <T extends Element = HTMLElement>(selector: string, context: ParentNode = document): T[] =>
   Array.from(context.querySelectorAll<T>(selector));
@@ -30,7 +31,32 @@ const formField = <T extends FormField>(form: HTMLFormElement, name: string): T 
 
 export function initializeForms(): void {
   const config = window.MS;
+  const zohoForm = first<HTMLFormElement>("#webform7723618000000737052");
+  if (zohoForm) {
+    const runtimeUrl = "https://crm.zoho.com/crm/javascript/webform-runtime.js";
+    const analyticsUrl = "https://crm.zohopublic.com/crm/WebFormAnalyticsServeServlet?rid=33f6266a81b3d6f543e0784d833bc9770d760f35cfb2bfad52c1b7026dc3bc0374c90775e9ab8f299abbb336cc96cfb6gid5ecb2bfff9490ede08d83182c8d385a1e20684a350d3a9874edee7e0c941fa18gid0f1c2b8955b622642f75e086bded7d7bc7325eb3c72423d179af765a923773fcgid82e40ba3869f4c8a822861cd5598fa73097b9c97216e559d9bb2cc69610f0eac&tw=008ef2a760b4d66c0e37b34333176b30b2c20747da5e71e173ac49f9a711dbdf&version=v2";
+    const appendScript = (src: string, id?: string, onload?: () => void): void => {
+      if (Array.from(document.scripts).some((script) => script.src === src)) return;
+      const script = document.createElement("script");
+      if (id) script.id = id;
+      script.src = src;
+      script.async = false;
+      if (onload) script.onload = onload;
+      script.onerror = () => console.error("Milton Solar: Zoho form script could not be loaded.");
+      document.body.append(script);
+    };
+    appendScript(runtimeUrl, undefined, () => appendScript(analyticsUrl, "wf_anal"));
+
+  }
+
   const onlyDigits = (value: string): string => value.replace(/\D/g, "");
+  const phoneDigits = onlyDigits(config.PHONE);
+  const whatsappDigits = onlyDigits(config.WA);
+  const phoneAvailable = phoneDigits.length >= 10 && phoneDigits.length <= 15 && !/^0+$/.test(phoneDigits);
+  const whatsappAvailable = whatsappDigits.length >= 8 && whatsappDigits.length <= 15 && !/^0+$/.test(whatsappDigits);
+  const unavailableMessage = phoneAvailable
+    ? "Online enquiries are temporarily unavailable. Please call the sales team using the number shown."
+    : "Online enquiries are temporarily unavailable. Please try again later.";
   const validPhone = (value: string): boolean => {
     const digits = onlyDigits(value);
     return digits.length >= 10 && /^[6-9]\d{9}$/.test(digits.slice(-10));
@@ -44,28 +70,180 @@ export function initializeForms(): void {
     }
   };
 
-  if (/^0+$/.test(onlyDigits(config.PHONE).replace(/^91/, ""))) {
-    console.warn("Milton Solar: set real PHONE and WA details and connect an enquiry ENDPOINT in the site configuration.");
+  if (!phoneAvailable && !whatsappAvailable && !config.ENDPOINT) {
+    console.warn("Milton Solar: add a real phone or WhatsApp number, or connect an enquiry endpoint.");
   }
 
-  all<HTMLAnchorElement>('a[href^="tel:"]').forEach((link) => {
-    link.href = `tel:${config.PHONE}`;
-    if (/^\+?\d/.test(link.textContent?.trim() || "")) link.textContent = config.PHONE_LABEL;
+  all<HTMLAnchorElement>("[data-phone-link]").forEach((link) => {
+    const row = link.closest<HTMLElement>("li");
+    if (!phoneAvailable) {
+      link.hidden = true;
+      if (row) row.hidden = true;
+      return;
+    }
+    link.href = `tel:+${phoneDigits}`;
+    if (link.hasAttribute("data-phone-label")) link.textContent = config.PHONE_LABEL || `+${phoneDigits}`;
+    link.hidden = false;
+    if (row) row.hidden = false;
   });
   all<HTMLAnchorElement>("[data-wa]").forEach((link) => {
-    link.href = `https://wa.me/${config.WA}?text=${encodeURIComponent(config.MSG)}`;
+    if (!whatsappAvailable) return;
+    link.href = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(config.MSG)}`;
+    link.hidden = false;
   });
-
+  const stickyBar = first<HTMLElement>(".sb");
+  stickyBar?.classList.toggle("sb-single", !phoneAvailable && !whatsappAvailable);
+  stickyBar?.classList.toggle("sb-two", phoneAvailable !== whatsappAvailable);
   const rera = first<HTMLElement>("#rera");
   if (rera && config.RERA) rera.textContent = `MahaRERA Reg. No. ${config.RERA}`;
 
   const enquiryDialog = first<HTMLDialogElement>("#enq-md");
+  const enquiryPanel = first<HTMLElement>(".zoho-enquiry");
+  const enquiryModalSlot = first<HTMLElement>("#enquiry-modal-slot", enquiryDialog || document);
+  const enquiryPlaceholder = first<HTMLElement>(".ct-form-placeholder");
   const privacyDialog = first<HTMLDialogElement>("#priv");
-  [enquiryDialog, privacyDialog].forEach((dialog) => {
-    dialog?.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
-    });
+  const enquiryTitle = first<HTMLElement>("#enq-title");
+  const enquiryIntro = first<HTMLElement>(".zoho-enquiry .ct-fh p");
+  const submitInput = first<HTMLInputElement>("#formsubmit");
+  const brochureDownload = first<HTMLAnchorElement>(".zoho-brochure-download");
+  const initialTitle = enquiryTitle?.textContent || "";
+  const initialIntro = enquiryIntro?.textContent || "";
+  const brochureRequestKey = "ms-brochure-requested";
+  let enquiryMode: EnquiryMode = "enquiry";
+  let brochureSubmissionPending = false;
+
+  const showEnquiryMode = (mode: EnquiryMode): void => {
+    enquiryMode = mode;
+    const ready = mode === "brochure-ready";
+    const requesting = mode === "brochure";
+
+    if (enquiryTitle) {
+      enquiryTitle.textContent = ready ? "Your brochure is ready" : requesting ? "Get the Hingani brochure" : initialTitle;
+    }
+    if (enquiryIntro) {
+      enquiryIntro.textContent = ready
+        ? "Download a copy to explore the homes and planned amenities."
+        : requesting ? "Share your name and mobile number to download the PDF." : initialIntro;
+    }
+    if (submitInput) submitInput.value = requesting ? "Submit and get brochure" : "Send enquiry";
+    if (zohoForm) zohoForm.hidden = ready;
+    if (brochureDownload) brochureDownload.hidden = !ready;
+  };
+
+  const rememberBrochureSubmission = (pending: boolean): void => {
+    brochureSubmissionPending = pending;
+    try {
+      if (pending) sessionStorage.setItem(brochureRequestKey, String(Date.now()));
+      else sessionStorage.removeItem(brochureRequestKey);
+    } catch {
+      // The on-page Zoho confirmation still works without session storage.
+    }
+  };
+
+  const splash = first<HTMLElement>("#wf_splash");
+  const configAnchor = zohoForm?.querySelector<HTMLElement>(".wfaWebformConfigAnchor");
+  const loadError = first<HTMLElement>("#enquiry-load-error");
+  zohoForm?.addEventListener("submit", (event) => {
+    if (!configAnchor?.dataset.wfaInitDone) {
+      event.preventDefault();
+      if (loadError) loadError.hidden = false;
+      return;
+    }
+    if (loadError) loadError.hidden = true;
+    rememberBrochureSubmission(enquiryMode === "brochure");
+  }, { capture: true });
+
+  const autoPromptKey = "ms-enquiry-auto-prompted";
+  let autoPrompted = false;
+  try {
+    autoPrompted = sessionStorage.getItem(autoPromptKey) === "1";
+  } catch {
+    // The popup still works when browser storage is unavailable.
+  }
+  const markAutoPrompted = (): void => {
+    autoPrompted = true;
+    try {
+      sessionStorage.setItem(autoPromptKey, "1");
+    } catch {
+      // Keep the in-memory flag for this page view.
+    }
+  };
+  const openEnquiry = (focusName = true): void => {
+    if (!enquiryDialog || enquiryDialog.open) return;
+    markAutoPrompted();
+    if (enquiryPanel && enquiryModalSlot && enquiryPanel.parentElement !== enquiryModalSlot) {
+      if (enquiryPlaceholder) {
+        enquiryPlaceholder.style.minHeight = `${enquiryPanel.offsetHeight}px`;
+        enquiryPlaceholder.hidden = false;
+      }
+      enquiryModalSlot.append(enquiryPanel);
+    }
+    const closeButton = first<HTMLButtonElement>(".md-x button", enquiryDialog);
+    const nameInput = first<HTMLInputElement>("#Last_Name", enquiryDialog);
+    const target = focusName && matchMedia("(pointer: fine)").matches ? nameInput : closeButton;
+    target?.setAttribute("autofocus", "");
+    enquiryDialog.showModal();
+    target?.removeAttribute("autofocus");
+  };
+
+  const revealBrochure = (): void => {
+    rememberBrochureSubmission(false);
+    if (splash) splash.style.display = "none";
+    showEnquiryMode("brochure-ready");
+    openEnquiry(false);
+    brochureDownload?.focus({ preventScroll: true });
+  };
+
+  if (splash) {
+    // Zoho displays this element after accepting a splash-message submission.
+    new MutationObserver(() => {
+      if (brochureSubmissionPending && splash.style.display !== "none") revealBrochure();
+    }).observe(splash, { attributes: true, attributeFilter: ["style"] });
+  }
+
+  const returnEnquiryToContact = (): void => {
+    if (!enquiryPanel || !enquiryPlaceholder) return;
+    showEnquiryMode("enquiry");
+    if (loadError) loadError.hidden = true;
+    enquiryPlaceholder.after(enquiryPanel);
+    enquiryPlaceholder.hidden = true;
+  };
+  enquiryDialog?.addEventListener("close", returnEnquiryToContact);
+  enquiryDialog?.addEventListener("click", (event) => {
+    if (event.target === enquiryDialog) enquiryDialog.close();
   });
+  privacyDialog?.addEventListener("click", (event) => {
+    if (event.target === privacyDialog) privacyDialog.close();
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("enquiry") === "received") {
+    let brochureReturn = false;
+    try {
+      const requestedAt = Number(sessionStorage.getItem(brochureRequestKey));
+      const elapsed = Date.now() - requestedAt;
+      brochureReturn = requestedAt > 0 && elapsed >= 0 && elapsed < 15 * 60 * 1000;
+    } catch {
+      // Without storage, the regular enquiry confirmation can still be shown.
+    }
+    if (brochureReturn) revealBrochure();
+    else {
+      const confirmation = first<HTMLElement>("#enquiry-confirmation");
+      if (confirmation) confirmation.hidden = false;
+      openEnquiry(false);
+    }
+  } else if (!autoPrompted) {
+    window.setTimeout(() => {
+      if (autoPrompted || enquiryPanel?.contains(document.activeElement)) return;
+      if (privacyDialog?.open) {
+        privacyDialog.addEventListener("close", () => {
+          if (!autoPrompted) openEnquiry(false);
+        }, { once: true });
+        return;
+      }
+      openEnquiry(false);
+    }, 4000);
+  }
 
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
@@ -83,25 +261,19 @@ export function initializeForms(): void {
     if (!enquiryTrigger || !enquiryDialog) return;
 
     event.preventDefault();
-    const form = first<HTMLFormElement>("form.ct-form", enquiryDialog);
-    if (!form) return;
-
-    const intent = enquiryTrigger.dataset.enq || "enquiry";
-    const normalizedIntent = intent.toLowerCase();
-    form.dataset.intent = intent;
-
-    const interest = formField<HTMLSelectElement>(form, "interest");
-    if (interest) {
-      if (normalizedIntent.includes("ews")) interest.value = "EWS row home";
-      else if (normalizedIntent.includes("lig")) interest.value = "LIG apartment (G+3)";
-      else if (normalizedIntent.includes("bungalow")) interest.value = "Bungalow";
-      else if (normalizedIntent.includes("amenities")) interest.value = "Amenities / general enquiry";
+    if (enquiryTrigger.dataset.enq === "Brochure") {
+      showEnquiryMode("brochure");
+      openEnquiry();
+      return;
     }
-
-    const status = first<HTMLElement>(".ct-note", form);
-    if (status) status.textContent = "";
-    enquiryDialog.showModal();
-    window.setTimeout(() => formField<HTMLInputElement>(form, "name")?.focus(), 60);
+    const interest = first<HTMLSelectElement>("#LEADCF1");
+    if (interest && interest.value === "-None-") {
+      const category = enquiryTrigger.dataset.enq?.toLowerCase() || "";
+      if (category.includes("ews")) interest.value = "EWS row home";
+      else if (category.includes("lig")) interest.value = "LIG apartment (G+3)";
+      else if (category.includes("amenities")) interest.value = "Amenities / general enquiry";
+    }
+    openEnquiry();
   });
 
   const messages: Record<string, string> = {
@@ -141,7 +313,8 @@ export function initializeForms(): void {
     ]
       .filter(Boolean)
       .join("\n");
-    const url = `https://wa.me/${config.WA}?text=${encodeURIComponent(message)}`;
+    if (!whatsappAvailable) throw new Error("WhatsApp is not configured for this site.");
+    const url = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank", "noopener") || (window.location.href = url);
     return false;
   };
@@ -163,6 +336,11 @@ export function initializeForms(): void {
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!config.ENDPOINT && !whatsappAvailable) {
+        status.textContent = unavailableMessage;
+        status.className = "ct-note no";
+        return;
+      }
       status.className = "ct-note";
       let valid = true;
       let firstInvalid: FormField | HTMLInputElement | null = null;
@@ -211,7 +389,13 @@ export function initializeForms(): void {
         status.classList.add("ok");
         if (sentToEndpoint) form.reset();
       } catch {
-        status.textContent = "We could not send your enquiry. Please call or WhatsApp us instead.";
+        status.textContent = phoneAvailable && whatsappAvailable
+          ? "We could not send your enquiry. Please call or WhatsApp us instead."
+          : phoneAvailable
+            ? "We could not send your enquiry. Please call the sales team using the number shown."
+            : whatsappAvailable
+              ? "We could not send your enquiry. Please message us on WhatsApp."
+              : unavailableMessage;
         status.classList.add("no");
       } finally {
         submitButton.disabled = false;
@@ -323,17 +507,24 @@ export function initializeForms(): void {
     }
   }
 
-  const hero = first<HTMLElement>(".hero");
-  if (hero && "IntersectionObserver" in window) {
-    new IntersectionObserver(
-      ([entry]) => {
-        document.body.classList.toggle("hero-in", Boolean(entry?.isIntersecting && entry.intersectionRatio > 0.45));
-        if (!document.body.classList.contains("hero-in") && window.MS._ck) {
+  if ("IntersectionObserver" in window) {
+    const hero = first<HTMLElement>(".hero");
+    const contact = first<HTMLElement>("#contact");
+    const nearby = first<HTMLElement>("#projects");
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === contact) document.body.classList.toggle("contact-in", entry.isIntersecting);
+        if (entry.target === nearby) document.body.classList.toggle("nearby-in", entry.isIntersecting);
+        if (entry.target !== hero) continue;
+        document.body.classList.toggle("hero-in", entry.isIntersecting);
+        if (!entry.isIntersecting && window.MS._ck) {
           window.MS._ck();
           window.MS._ck = undefined;
         }
-      },
-      { threshold: [0, 0.45, 1] },
-    ).observe(hero);
+      }
+    });
+    if (hero) observer.observe(hero);
+    if (contact) observer.observe(contact);
+    if (nearby) observer.observe(nearby);
   }
 }

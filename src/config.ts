@@ -9,9 +9,9 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  PHONE: import.meta.env.VITE_CONTACT_PHONE || "+910000000000",
-  PHONE_LABEL: import.meta.env.VITE_CONTACT_PHONE_LABEL || "+91 00000 00000",
-  WA: import.meta.env.VITE_WHATSAPP_NUMBER || "910000000000",
+  PHONE: import.meta.env.VITE_CONTACT_PHONE || "",
+  PHONE_LABEL: import.meta.env.VITE_CONTACT_PHONE_LABEL || "",
+  WA: import.meta.env.VITE_WHATSAPP_NUMBER || "",
   ENDPOINT: import.meta.env.VITE_ENQUIRY_ENDPOINT || "",
   GA: import.meta.env.VITE_GA_ID || "",
   RERA: import.meta.env.VITE_RERA_NUMBER || "",

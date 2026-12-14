@@ -320,7 +320,11 @@ nav ul{gap:clamp(12px,1.8vw,24px);margin-left:clamp(8px,2vw,28px)}
 .lt-head{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:clamp(32px,5vw,64px)}
 .lt-head .t{font:500 11px/1.4 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:18px}
 .lt-head .big{max-width:11ch;margin:0}
-.lt-head>p{max-width:34ch;color:var(--mute);font-size:14px;line-height:1.7;margin-bottom:4px}
+.lt-intro{max-width:34ch;color:var(--mute);font-size:14px;line-height:1.7}
+.lt-brochure{margin-top:16px}
+.lt-brochure,.zoho-brochure-download{min-height:44px;background:var(--action-dark);color:#fff;font-size:13px;font-weight:700}
+.lt-brochure:hover,.zoho-brochure-download:hover{background:var(--action-hover)}
+.zoho-brochure-download{align-self:flex-start}
 .lq{max-width:1240px;margin-left:auto}
 .tb{padding:0 clamp(12px,3vw,36px)}
 .tb button{max-width:100px;min-height:60px}
@@ -404,7 +408,7 @@ nav ul{gap:clamp(12px,1.8vw,24px);margin-left:clamp(8px,2vw,28px)}
   .lt-head{display:block;margin-bottom:30px}
   .lt-head .t{margin-bottom:14px}
   .lt-head .big{font-size:clamp(38px,10vw,60px)}
-  .lt-head>p{margin-top:14px;font-size:13px}
+  .lt-intro{margin-top:14px;font-size:13px}
   .tb{height:52px;padding:0 10px}
   .tb button{min-height:52px;max-width:none}
   .tb svg{width:20px;height:20px}
@@ -619,8 +623,8 @@ nav.open .nv-tg i:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
 nav.open .nv-tg i:nth-child(2){opacity:0}
 nav.open .nv-tg i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
 @media(max-width:1060px){
+ nav > .brand-lockup{margin-inline-end:auto}
  nav .nv-tg{display:flex}
- nav .ph{margin-left:auto}
  nav ul{display:none;position:absolute;top:100%;left:0;right:0;margin:0;flex-direction:column;gap:0;padding:8px clamp(16px,3vw,48px) 20px;background:rgba(11,12,13,.98);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 20px 40px rgba(0,0,0,.35)}
  nav.open ul{display:flex}
  nav ul li{border-bottom:1px solid rgba(255,255,255,.08)}
@@ -628,7 +632,23 @@ nav.open .nv-tg i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
  nav ul a::after{display:none}
  nav ul a.on{color:#e2a45f}
 }
-@media(max-width:560px){nav{gap:10px}nav .ph{display:none}nav .sk{margin-left:auto}nav .nv-cta{padding:10px 16px}}
+@media(760px < width <= 1060px){
+  nav{gap:12px}
+  nav .sk,nav .nv-cta,nav .nv-tg{min-height:44px}
+  nav .nv-tg{width:44px;flex:none}
+  nav#nav ul{
+    inset-inline: auto clamp(16px,3vw,48px);
+    width:320px;
+    max-height:calc(100dvh - 100px);
+    overflow-y:auto;
+    padding:6px 18px;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:0 0 12px 12px;
+  }
+  nav#nav ul li:last-child{border-bottom:0}
+  nav#nav ul a.on{color:var(--action-light)}
+}
+@media(max-width:560px){nav{gap:10px}nav .ph{display:none}nav .nv-cta{padding:10px 16px}}
 @media(max-width:380px){nav .sk{padding:8px 10px;font-size:11px}nav .nv-cta{padding:9px 12px;font-size:12px}}
 
 /* Round 2: details card steps, map fallback, heading balance */
@@ -663,9 +683,14 @@ nav ul{gap:clamp(14px,1.8vw,34px)}
 nav ul a{white-space:nowrap}
 
 
-.tb button{width:auto!important;padding:0 16px!important;gap:8px;display:inline-flex;align-items:center;justify-content:center}
-.tb button span{font:500 11px/1 "DM Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-@media(max-width:480px){.tb button{padding:0 11px!important}.tb button svg{display:none}.tb button span{font-size:9.5px;letter-spacing:.06em}}
+.tb button{flex:0 0 auto;min-width:76px;max-width:none;padding:0 12px;gap:7px;display:inline-flex;align-items:center;justify-content:center}
+.tb button svg{flex:none;width:19px;height:19px}
+.tb button span{font:500 11px/1 "DM Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+@media(max-width:480px){
+  .tb button{flex:1 1 0;min-width:0;padding:0 4px}
+  .tb button svg{display:none}
+  .tb button span{font-size:10px;letter-spacing:.04em}
+}
 .pj .pr{opacity:.85!important}.pj .pr.on,.pj .pr:hover,.pj .pr:focus-visible{opacity:1!important}
 .pj .pr:not(.on) span{color:rgba(241,238,232,.78)!important}.pj .pr:not(.on) b{color:rgba(241,238,232,.92)!important}
 .faq .fq{font-weight:300!important;letter-spacing:-.04em}
@@ -717,7 +742,6 @@ dialog.md .ct-note{text-align:center;min-height:0}
 @media(max-width:760px){.pp{grid-template-columns:1fr}}
 /* phone hero polish */
 @media(max-width:760px){
-nav .nv-cta{margin-left:auto}
 .hero{padding:calc(82px + env(safe-area-inset-top,0px)) 20px calc(42px + env(safe-area-inset-bottom,0px));gap:14px;min-height:600px}
 .hero>.rot{display:none}
 .hero .hero-kicker{font-size:11px!important;letter-spacing:.14em}
@@ -730,6 +754,8 @@ nav .nv-cta{margin-left:auto}
 .stats small{font-size:10.5px}.stats span{font-size:12px}
 .sb{transition:opacity .4s,transform .4s}
 body.hero-in .sb{opacity:0;transform:translateY(110%);pointer-events:none}
+
+
 body.hero-in .ck{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:480px){.hero-actions .pill span{display:none}}
@@ -834,6 +860,373 @@ body.hero-in .ck{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .hero-kicker,.hero p:not(.hero-kicker),.hero-actions{text-shadow:0 1px 14px rgba(0,0,0,.48)}
 }
 
-/* Keep the fixed contact pills clear of the hero scroll cue on every viewport. */
-.sb{transition:opacity .4s,transform .4s}
-body.hero-in .sb{opacity:0;transform:translateY(110%);pointer-events:none}
+/* Keep the floating shortcut clear of the page's own enquiry controls. */
+.sb{transition:opacity .25s,visibility .25s}
+body:is(.hero-in,.contact-in,.nearby-in) .sb{opacity:0;visibility:hidden;pointer-events:none}
+.cur:not(.big){visibility:hidden}
+
+/* Brand polish: a calmer evergreen primary action and a connected, responsive
+   connectivity card that follows the About section's neutral palette. */
+[hidden]{display:none!important}
+:focus-visible{outline-color:#567a62}
+nav ul a::after{background:#91ad96}
+:root{
+  --action-light:#e4edde;
+  --action-dark:#294434;
+  --action-hover:#365643;
+}
+nav .nv-cta,
+.hero-actions .pill:not(.hero-outline){
+  background:var(--action-light);
+  border-color:var(--action-light);
+  color:#1f3025;
+  font-weight:700;
+  text-shadow:none;
+  box-shadow:none;
+  transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+nav .nv-cta:hover,
+.hero-actions .pill:not(.hero-outline):hover{
+  background:#f3f7ef;
+  border-color:#f3f7ef;
+  box-shadow:none;
+}
+.hero-actions .hero-outline{
+  border-color:rgba(255,255,255,.72);
+  background:rgba(15,20,16,.66);
+  color:#faf8f3;
+}
+.hero p:not(.hero-kicker){opacity:1;color:#f8f5ee}
+.hero .hero-kicker{color:#faf8f3;opacity:1}
+.hero .hero-kicker span{color:#d9e6d4}
+.sb button{
+  gap:12px;
+  background:var(--action-dark);
+  border-color:var(--action-dark);
+  color:#fff;
+  box-shadow:none;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;
+}
+.sb button:hover{background:var(--action-hover);border-color:var(--action-hover);transform:none;box-shadow:none}
+.sb.sb-single{grid-template-columns:1fr}
+.sb.sb-single button{width:100%}
+@media(max-width:760px){.sb.sb-two{grid-template-columns:.9fr 1.5fr}}
+@media(min-width:761px){.sb.sb-two{grid-template-columns:auto auto}}
+@media(max-width:760px){
+  .sb{left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none}
+  .sb.sb-single{left:auto;width:max-content;max-width:calc(100vw - 32px)}
+  .sb a,.sb button{min-height:46px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(13,16,14,.2)}
+  .hero h1{font-weight:500}
+  .hero::after{background:linear-gradient(180deg,rgba(8,12,9,.18),transparent 33%,rgba(8,12,9,.37) 59%,rgba(8,12,9,.92) 100%)}
+  .hero .hero-actions{width:min(100%,420px)}
+}
+.rs-connectivity{
+  --rc-bg:#edf2ed;
+  --rc-ink:#24352b;
+  --rc-muted:#617166;
+  --rc-line:rgba(36,53,43,.13);
+  --rc-accent:#4f755b;
+  --rc-tab:#42684f;
+  --rc-selected:#fff;
+  --rc-tray:rgba(255,255,255,.62);
+  --rc-border:#d6e0d7;
+  --rc-shadow:0 16px 40px rgba(27,52,35,.08);
+  background:linear-gradient(145deg,#f4f7f3 0%,#e8efe9 100%);
+  color:var(--rc-ink);
+  border:1px solid var(--rc-border);
+  border-radius:18px;
+  box-shadow:var(--rc-shadow);
+}
+:root[data-theme=dark] .rs-connectivity{
+  --rc-bg:#1a2820;
+  --rc-ink:#edf3ee;
+  --rc-muted:#b4c3b8;
+  --rc-line:rgba(226,238,228,.14);
+  --rc-accent:#91b39a;
+  --rc-tab:#7fa287;
+  --rc-selected:#122017;
+  --rc-tray:rgba(9,19,13,.36);
+  --rc-border:#34483a;
+  --rc-shadow:0 18px 44px rgba(0,0,0,.24);
+  background:linear-gradient(145deg,#1e2d23 0%,#18251d 100%);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .rs-connectivity{
+    --rc-bg:#1a2820;
+    --rc-ink:#edf3ee;
+    --rc-muted:#b4c3b8;
+    --rc-line:rgba(226,238,228,.14);
+    --rc-accent:#91b39a;
+    --rc-tab:#7fa287;
+    --rc-selected:#122017;
+    --rc-tray:rgba(9,19,13,.36);
+    --rc-border:#34483a;
+    --rc-shadow:0 18px 44px rgba(0,0,0,.24);
+    background:linear-gradient(145deg,#1e2d23 0%,#18251d 100%);
+  }
+}
+.rs-connectivity h3{font-size:clamp(21px,1.9vw,27px);font-weight:500;letter-spacing:-.04em}
+.rs-connect-tabs{background:var(--rc-tray);border-color:var(--rc-line);padding:4px}
+.rs-connect-tabs button{min-height:36px;padding-inline:2px;font-size:clamp(10px,.84vw,12px);font-weight:600;text-align:center;transition:background .2s,color .2s,border-color .2s}
+.rs-connect-tabs button:hover:not([aria-selected=true]){background:color-mix(in srgb,var(--rc-accent) 10%,transparent);color:var(--rc-ink)}
+.rs-connect-tabs button[aria-selected=true]{background:var(--rc-tab);border-color:var(--rc-tab);color:var(--rc-selected)}
+.rs-connect-panel{margin-top:10px}
+.rs-connect-list li{padding:10px 0}
+.rs-connect-icon{color:var(--rc-accent)}
+.rs-connect-name{font-size:12px;font-weight:500}
+.rs-connect-distance{font-variant-numeric:tabular-nums;color:var(--rc-muted)}
+@media(min-width:1100px){
+  .rs-connectivity{box-shadow:0 10px 26px rgba(32,52,38,.09)}
+  .rs-connect-name{font-size:13px}
+  .rs-connect-distance{font-size:11px}
+}
+@media(min-width:761px) and (max-width:1099px){
+  .rs-side{grid-column:auto;display:contents}
+  .rs-connectivity{display:none!important}
+  .rs-about-media .rs-values{grid-column:1/-1;align-self:end;margin:0;padding:12px 2px 0;border:0;border-top:1px solid var(--line);border-radius:0}
+}
+@media(max-width:760px){
+  .rs-connectivity{display:none!important}
+}
+@media(min-width:701px){.ck:has(.cs[data-v=m].on){width:min(580px,calc(100vw - 48px))}}
+
+/* Mobile nearby choices use a quiet editorial list instead of a grid of tiles. */
+@media(max-width:760px){
+  .pj .pjl{grid-template-columns:minmax(0,1fr);gap:0;margin:0;border-top:1px solid rgba(255,255,255,.12)}
+  .pj .pjl li,.pj .pjl li:last-child{grid-column:auto;min-width:0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .pj .pjl li:last-child .pr{width:100%;margin:0}
+  .pj .pr{
+    position:relative;
+    grid-template-columns:28px minmax(0,1fr);
+    grid-template-areas:"num title" "num meta";
+    align-items:start;
+    gap:2px 9px;
+    min-height:48px;
+    padding:7px 10px;
+    border:0!important;
+    border-radius:0;
+    background:transparent;
+    letter-spacing:0;
+    opacity:1!important;
+    transition:background .2s ease;
+  }
+  .pj .pr::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:#b3c1b1;opacity:0;transition:opacity .2s ease}
+  .pj .pr.on{padding:7px 10px;background:#202720;opacity:1!important}
+  .pj .pr.on::before{opacity:1}
+  .pj .pr i{grid-area:num;padding-top:2px;color:rgba(241,238,232,.5);font-size:10px}
+  .pj .pr b{grid-area:title;min-width:0;color:#f1eee8;font-size:14px;line-height:1.25;font-weight:700}
+  .pj .pr span,.pj .pr:not(.on) span{grid-area:meta;display:block;color:#c7c8c0!important;font-size:12px;line-height:1.35;white-space:normal;opacity:1}
+  .pj .pr:not(.on):is(:hover,:focus-visible){background:rgba(255,255,255,.04)}
+}
+
+/* Keep the changing nearby preview in view while phone users select a location. */
+@media(max-width:760px){
+  .pj .pjv{
+    order:0;
+    position:sticky;
+    top:calc(76px + env(safe-area-inset-top,0px));
+    z-index:3;
+    align-self:start;
+    width:100%;
+    max-height:none;
+    aspect-ratio:16/9;
+    border-radius:10px;
+    background:#111;
+    box-shadow:0 10px 24px rgba(0,0,0,.22);
+  }
+}
+
+.pj .pjc{
+  inset:auto 0 0;
+  padding:20px 12px 10px;
+  background:linear-gradient(transparent,rgba(7,12,8,.91));
+  text-shadow:none;
+}
+.pj-intro>p:last-child{color:#c6c8c0}
+@media(min-width:761px){
+  .pj-intro .big{font-size:clamp(36px,3.8vw,56px)}
+  .pj-intro>p:last-child{font-size:14px}
+  .pj .pr{padding-inline:12px}
+  .pj .pr.on{box-shadow:inset 2px 0 #a3bca2;background:#1b231e}
+  .pj .pr span,.pj .pr:not(.on) span{color:#c5c8c0!important;opacity:1}
+}
+
+/* Contact and enquiry dialog share the same form panel. */
+.ct-grid{
+  grid-template-columns:minmax(270px,.86fr) minmax(0,1.14fr);
+  gap:clamp(16px,2vw,28px);
+}
+.ct-card{
+  justify-content:flex-start;
+  gap:22px;
+  background:#1d2a22;
+  border-color:#334639;
+}
+.ct-card .ct-eyebrow,.ct-list small{opacity:1;color:#bed0c2}
+.ct-card h2{font-weight:500}
+.ct-ic svg{stroke:#b1ccb6}
+.ct-act .pill{background:var(--action-light);color:#1f3025}
+.ct-act .pill.o{background:none;color:var(--on)}
+.zoho-enquiry{
+  --field-bg:#fff;
+  --field-border:#aab6ad;
+  --form-focus:#567a62;
+  --required:#a64731;
+  background:#f9f8f4;
+  gap:22px;
+}
+:root[data-theme=dark] .zoho-enquiry{
+  --field-bg:#222822;
+  --field-border:#6c7e72;
+  --form-focus:#b4cfb8;
+  --required:#f1a48d;
+  --mute:#bbc2b9;
+  background:#252b25;
+}
+.zoho-enquiry .ct-fh h3{font-weight:500;letter-spacing:-.03em;line-height:1.15;text-wrap:balance}
+.zoho-enquiry .ct-fh>p:last-child{font-size:14px;line-height:1.5}
+dialog.enquiry-dialog{background:#f9f8f4}
+:root[data-theme=dark] dialog.enquiry-dialog{background:#252b25}
+dialog.enquiry-dialog .ct-fh{padding-right:36px}
+dialog.enquiry-dialog .md-x button{width:44px;height:44px;background:transparent}
+.enquiry-dialog[open] .md-x button:focus-visible{outline-offset:2px}
+.zoho-enquiry #crmWebToEntityForm{
+  width:100%;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0;
+  background:transparent!important;
+  color:var(--ink)!important;
+  font-family:inherit!important;
+  text-align:left;
+}
+.zoho-enquiry #crmWebToEntityForm *{box-sizing:border-box}
+.zoho-enquiry #crmWebToEntityForm form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  width:100%;
+  margin:0;
+  padding:0;
+}
+.zoho-enquiry #crmWebToEntityForm .wfrm_fld_dpNn{display:none!important}
+.zoho-enquiry #crmWebToEntityForm .wfaWebformConfigAnchor:empty{display:none}
+.zoho-enquiry #crmWebToEntityForm .zcwf_row{
+  display:grid;
+  grid-column:1/-1;
+  grid-template-columns:minmax(0,1fr);
+  gap:5px;
+  margin:0;
+}
+.zoho-enquiry #crmWebToEntityForm .zoho-field{grid-column:auto}
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_lab,
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_fld{
+  float:none!important;
+  width:auto!important;
+  min-width:0;
+  margin:0!important;
+  padding:0!important;
+}
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_lab label{
+  color:var(--ink);
+  font-size:14px;
+  font-weight:600;
+  line-height:1.4;
+}
+.zoho-enquiry #crmWebToEntityForm .zoho-required{color:var(--required)}
+.zoho-optional{color:var(--mute);font-size:12px;font-weight:400}
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_fld input:not([type=checkbox]):not([type=submit]),
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_fld select{
+  display:block;
+  float:none!important;
+  width:100%!important;
+  min-height:48px;
+  margin:0;
+  padding:11px 13px;
+  border:1px solid var(--field-border);
+  border-radius:8px;
+  background:var(--field-bg);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:16px;
+  font-weight:400;
+  line-height:1.4;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_fld select{appearance:auto}
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_fld input:not([type=checkbox]):not([type=submit]):focus,
+.zoho-enquiry #crmWebToEntityForm .zcwf_col_fld select:focus{
+  border-color:var(--form-focus);
+  outline:0;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--form-focus) 25%,transparent);
+}
+.zoho-enquiry #crmWebToEntityForm .zoho-consent{
+  grid-template-columns:20px minmax(0,1fr);
+  align-items:start;
+  gap:0 10px;
+  margin:1px 0;
+}
+.zoho-enquiry #crmWebToEntityForm .zoho-consent .zcwf_col_fld{grid-column:1;grid-row:1;padding-top:1px!important}
+.zoho-enquiry #crmWebToEntityForm .zoho-consent .zcwf_col_lab{grid-column:2;grid-row:1}
+.zoho-enquiry #crmWebToEntityForm .zoho-consent .zcwf_col_lab label{
+  color:var(--mute);
+  font-family:inherit;
+  display:block;
+  font-size:13px;
+  font-weight:400;
+  line-height:1.55;
+  cursor:pointer;
+}
+.zoho-enquiry #crmWebToEntityForm .zoho-consent input[type=checkbox]{
+  display:block;
+  width:18px;
+  height:18px;
+  margin:1px 0 0;
+  accent-color:#476d57;
+  cursor:pointer;
+}
+.zoho-enquiry #crmWebToEntityForm .zoho-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.zoho-privacy{
+  color:var(--mute);
+  text-decoration:underline;
+  text-underline-offset:3px;
+  font-size:13px;
+}
+.zoho-enquiry #crmWebToEntityForm .formsubmit.zcwf_button{
+  width:auto;
+  max-width:none;
+  min-height:48px;
+  padding:12px 22px;
+  overflow:visible;
+  border:1px solid var(--action-dark);
+  border-radius:8px;
+  background:var(--action-dark);
+  color:#fff;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.3;
+  cursor:pointer;
+  transition:background .2s ease;
+}
+.zoho-enquiry #crmWebToEntityForm .formsubmit.zcwf_button:hover{
+  background:var(--action-hover);
+}
+.zoho-enquiry #crmWebToEntityForm .formsubmit.zcwf_button:focus-visible{outline:2px solid var(--form-focus);outline-offset:3px}
+.zoho-confirmation{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;line-height:1.5}
+#wf_splash{margin:0 0 14px;background:var(--action-light);color:#1f3025}
+.zoho-confirmation[hidden]{display:none}
+.ct-form-placeholder{order:2;width:100%;border-radius:14px}
+.ct-form-placeholder[hidden]{display:none}
+.enquiry-dialog #enquiry-modal-slot{min-width:0}
+@media(max-width:980px){
+  .ct-grid{grid-template-columns:minmax(0,1fr)}
+  .ct-form-placeholder{order:1}
+}
+@media(max-width:600px){
+  .ct{padding-top:32px}
+  .zoho-enquiry #crmWebToEntityForm form{grid-template-columns:minmax(0,1fr);gap:13px}
+  .zoho-enquiry #crmWebToEntityForm .zoho-actions .zcwf_col_fld{width:100%!important}
+  .zoho-enquiry #crmWebToEntityForm .formsubmit.zcwf_button{width:100%}
+}
