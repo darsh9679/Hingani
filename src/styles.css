@@ -637,6 +637,7 @@ nav.open .nv-tg i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
 .ct-card{justify-content:space-between}
 
 /* Round 3: polish */
+:root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
 .fld select option{background:var(--paper);color:var(--ink)}
