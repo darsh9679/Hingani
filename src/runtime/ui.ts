@@ -53,6 +53,7 @@ s+=`<rect y="${H-260}" width="${W}" height="260" fill="url(#d)"/><rect width="${
 return cache[ky]=`url("data:image/svg+xml,${encodeURIComponent(s)}")`}
 const heroPhoto = (mobile: boolean): string =>
   mobile ? "assets/milton-mobile-hero.jpg" : "assets/milton-hero-desktop-v2.jpg";
+const assetPath = (file: string): string => `${import.meta.env.BASE_URL}${file}`;
 
 const img = (element: HTMLElement, index: number): void => {
   const mobile = matchMedia("(max-width:760px)").matches;
@@ -62,7 +63,7 @@ const img = (element: HTMLElement, index: number): void => {
   if (locationPhoto) photo = mobile ? locationPhoto.mobile : locationPhoto.wide;
   else if (element.closest(".hero")) photo = heroPhoto(mobile);
 
-  const source = photo ? `url("${new URL(photo, document.baseURI).href}")` : scene(index);
+  const source = photo ? `url("${assetPath(photo)}")` : scene(index);
   if (element.classList.contains("pn")) {
     element.style.backgroundImage = "none";
     element.style.setProperty("--panel-image", source);
@@ -146,7 +147,7 @@ function startPre(): void {
 
   const image = new Image();
   image.fetchPriority = "high";
-  image.src = heroPhoto(matchMedia("(max-width:760px)").matches);
+  image.src = assetPath(heroPhoto(matchMedia("(max-width:760px)").matches));
   const timeout = window.setTimeout(finishLoading, 650);
   void image.decode().catch(() => undefined).finally(() => {
     window.clearTimeout(timeout);

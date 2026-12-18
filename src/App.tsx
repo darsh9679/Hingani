@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
-import pageMarkup from "./content/page.html?raw";
+import pageTemplate from "./content/page.html?raw";
 import { initializeForms } from "./runtime/forms";
 import { initializeLanguage } from "./runtime/language";
 import { initializeNavigation } from "./runtime/navigation";
 import { initializeUi } from "./runtime/ui";
+
+const pageMarkup = pageTemplate.replaceAll("%BASE_URL%", import.meta.env.BASE_URL);
 
 export default function App() {
   const initialized = useRef(false);

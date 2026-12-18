@@ -35,6 +35,11 @@ export function initializeForms(): void {
   const config = window.MS;
   const zohoForm = first<HTMLFormElement>("#webform7723618000000737052");
   if (zohoForm) {
+    const returnUrl = formField<HTMLInputElement>(zohoForm, "returnURL");
+    if (returnUrl) {
+      returnUrl.value = new URL("?enquiry=received#contact", window.location.href).href;
+    }
+
     const runtimeUrl = "https://crm.zoho.com/crm/javascript/webform-runtime.js";
     const analyticsUrl = "https://crm.zohopublic.com/crm/WebFormAnalyticsServeServlet?rid=33f6266a81b3d6f543e0784d833bc9770d760f35cfb2bfad52c1b7026dc3bc0374c90775e9ab8f299abbb336cc96cfb6gid5ecb2bfff9490ede08d83182c8d385a1e20684a350d3a9874edee7e0c941fa18gid0f1c2b8955b622642f75e086bded7d7bc7325eb3c72423d179af765a923773fcgid82e40ba3869f4c8a822861cd5598fa73097b9c97216e559d9bb2cc69610f0eac&tw=008ef2a760b4d66c0e37b34333176b30b2c20747da5e71e173ac49f9a711dbdf&version=v2";
     const appendScript = (src: string, id?: string, onload?: () => void): void => {

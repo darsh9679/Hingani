@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/Satara", "destination": "/index.html" },
+    { "source": "/Satara/assets/:path*", "destination": "/assets/:path*" }
+  ]
+}
