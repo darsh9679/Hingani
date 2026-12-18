@@ -18,7 +18,7 @@ npm run preview
 
 ## Site settings
 
-Copy `.env.example` to `.env.local` to configure the sales phone and WhatsApp links. These links are hidden when their numbers are blank.
+Copy `.env.example` to `.env.local` to configure the sales phone or override the default Hingani WhatsApp number (`+91 81044 16245`).
 
 The contact and brochure forms use the same Zoho CRM webform. In Zoho, register the deployed website as a Form Location URL and keep **Splash Message** as the action on submission. The brochure link appears after Zoho confirms the enquiry.
 

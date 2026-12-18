@@ -1,3 +1,5 @@
+import { onLanguageChange, translate } from "./language";
+
 interface ConsentPreferences {
   a: boolean;
   m: boolean;
@@ -86,16 +88,17 @@ export function initializeForms(): void {
     link.hidden = false;
     if (row) row.hidden = false;
   });
-  all<HTMLAnchorElement>("[data-wa]").forEach((link) => {
-    if (!whatsappAvailable) return;
-    link.href = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(config.MSG)}`;
-    link.hidden = false;
-  });
-  const stickyBar = first<HTMLElement>(".sb");
-  stickyBar?.classList.toggle("sb-single", !phoneAvailable && !whatsappAvailable);
-  stickyBar?.classList.toggle("sb-two", phoneAvailable !== whatsappAvailable);
   const rera = first<HTMLElement>("#rera");
-  if (rera && config.RERA) rera.textContent = `MahaRERA Reg. No. ${config.RERA}`;
+  const whatsappLinks = all<HTMLAnchorElement>("[data-wa]");
+  const renderContactDetails = (): void => {
+    if (rera && config.RERA) rera.textContent = `${translate("MahaRERA Reg. No.")} ${config.RERA}`;
+    if (whatsappAvailable) whatsappLinks.forEach((link) => {
+      link.href = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(translate(config.MSG))}`;
+      link.hidden = false;
+    });
+  };
+  renderContactDetails();
+  onLanguageChange(renderContactDetails);
 
   const enquiryDialog = first<HTMLDialogElement>("#enq-md");
   const enquiryPanel = first<HTMLElement>(".zoho-enquiry");
@@ -118,17 +121,37 @@ export function initializeForms(): void {
     const requesting = mode === "brochure";
 
     if (enquiryTitle) {
-      enquiryTitle.textContent = ready ? "Your brochure is ready" : requesting ? "Get the Hingani brochure" : initialTitle;
+      enquiryTitle.textContent = translate(ready ? "Your brochure is ready" : requesting ? "Get the Hingani brochure" : initialTitle);
     }
     if (enquiryIntro) {
-      enquiryIntro.textContent = ready
+      enquiryIntro.textContent = translate(ready
         ? "Download a copy to explore the homes and planned amenities."
-        : requesting ? "Share your name and mobile number to download the PDF." : initialIntro;
+        : requesting ? "Share your name and mobile number to download the PDF." : initialIntro);
     }
-    if (submitInput) submitInput.value = requesting ? "Submit and get brochure" : "Send enquiry";
+    if (submitInput) submitInput.value = translate(requesting ? "Submit and get brochure" : "Send enquiry");
     if (zohoForm) zohoForm.hidden = ready;
     if (brochureDownload) brochureDownload.hidden = !ready;
   };
+  showEnquiryMode(enquiryMode);
+  onLanguageChange(() => showEnquiryMode(enquiryMode));
+
+  if (zohoForm) {
+    const requiredMessages: Record<string, string> = {
+      Last_Name: "Please enter your name.",
+      Mobile: "Please enter your mobile number.",
+      LEADCF52: "Please confirm that we may contact you.",
+    };
+    const requiredFields = all<HTMLInputElement>("input[required]", zohoForm);
+    requiredFields.forEach((field) => {
+      field.addEventListener("invalid", () => {
+        if (document.documentElement.lang === "mr" && field.validity.valueMissing && requiredMessages[field.id]) {
+          field.setCustomValidity(translate(requiredMessages[field.id]));
+        }
+      });
+      field.addEventListener("input", () => field.setCustomValidity(""));
+    });
+    onLanguageChange(() => requiredFields.forEach((field) => field.setCustomValidity("")));
+  }
 
   const rememberBrochureSubmission = (pending: boolean): void => {
     brochureSubmissionPending = pending;
@@ -235,8 +258,9 @@ export function initializeForms(): void {
   } else if (!autoPrompted) {
     window.setTimeout(() => {
       if (autoPrompted || enquiryPanel?.contains(document.activeElement)) return;
-      if (privacyDialog?.open) {
-        privacyDialog.addEventListener("close", () => {
+      const openDialog = first<HTMLDialogElement>("dialog[open]");
+      if (openDialog) {
+        openDialog.addEventListener("close", () => {
           if (!autoPrompted) openEnquiry(false);
         }, { once: true });
         return;
@@ -290,7 +314,7 @@ export function initializeForms(): void {
     const valid = field.checkValidity();
     wrapper.classList.toggle("bad", !valid);
     const error = first<HTMLElement>(".err", wrapper);
-    if (error) error.textContent = valid ? "" : messages[field.name] || "";
+    if (error) error.textContent = valid ? "" : translate(messages[field.name] || "");
     return valid;
   };
 
@@ -306,10 +330,10 @@ export function initializeForms(): void {
     }
 
     const message = [
-      "New enquiry: Hingani township",
-      `Name: ${data.name}`,
-      `Mobile: ${data.phone}`,
-      data.interest && `Interested in: ${data.interest}`,
+      translate("New enquiry: Hingani township"),
+      `${translate("Name")}: ${data.name}`,
+      `${translate("Mobile")}: ${data.phone}`,
+      data.interest && `${translate("Interested in:")} ${translate(data.interest)}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -337,7 +361,7 @@ export function initializeForms(): void {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!config.ENDPOINT && !whatsappAvailable) {
-        status.textContent = unavailableMessage;
+        status.textContent = translate(unavailableMessage);
         status.className = "ct-note no";
         return;
       }
@@ -359,7 +383,7 @@ export function initializeForms(): void {
       }
 
       if (!valid) {
-        status.textContent = "Please fix the highlighted fields.";
+        status.textContent = translate("Please fix the highlighted fields.");
         status.classList.add("no");
         firstInvalid?.focus();
         return;
@@ -384,18 +408,18 @@ export function initializeForms(): void {
         else track("whatsapp_enquiry_handoff", { intent: data.intent });
 
         status.textContent = sentToEndpoint
-          ? `Thank you, ${data.name.split(" ")[0]}. We have your enquiry and will contact you shortly.`
-          : "Opening WhatsApp so you can send your enquiry to our team.";
+          ? translate("Thank you, {name}. We have your enquiry and will contact you shortly.").replace("{name}", () => data.name.split(" ")[0])
+          : translate("Opening WhatsApp so you can send your enquiry to our team.");
         status.classList.add("ok");
         if (sentToEndpoint) form.reset();
       } catch {
-        status.textContent = phoneAvailable && whatsappAvailable
+        status.textContent = translate(phoneAvailable && whatsappAvailable
           ? "We could not send your enquiry. Please call or WhatsApp us instead."
           : phoneAvailable
             ? "We could not send your enquiry. Please call the sales team using the number shown."
             : whatsappAvailable
               ? "We could not send your enquiry. Please message us on WhatsApp."
-              : unavailableMessage;
+              : unavailableMessage);
         status.classList.add("no");
       } finally {
         submitButton.disabled = false;
@@ -409,12 +433,23 @@ export function initializeForms(): void {
     const views = all<HTMLElement>(".cs", cookiePanel);
     const switches = all<HTMLButtonElement>('[role="switch"]', cookiePanel);
     const storageKey = "ms-consent";
+    let confirmationMessage = "";
 
     const showView = (view: string): void => {
       views.forEach((item) => item.classList.toggle("on", item.dataset.v === view));
       const activeView = first<HTMLElement>(".cs.on", cookiePanel);
       if (content && activeView) content.style.height = `${activeView.scrollHeight}px`;
     };
+
+    const renderCookieConfirmation = (): void => {
+      const confirmation = first<HTMLElement>(".dn p", cookiePanel);
+      if (confirmation) confirmation.textContent = translate(confirmationMessage);
+    };
+    onLanguageChange(() => {
+      renderCookieConfirmation();
+      const activeView = first<HTMLElement>(".cs.on", cookiePanel);
+      if (activeView?.dataset.v) showView(activeView.dataset.v);
+    });
 
     const applyConsent = (preferences: ConsentPreferences): void => {
       window.MS._a = preferences.a;
@@ -439,8 +474,8 @@ export function initializeForms(): void {
         // The site still works if browser storage is unavailable.
       }
       applyConsent(preferences);
-      const confirmation = first<HTMLElement>(".dn p", cookiePanel);
-      if (confirmation) confirmation.textContent = message;
+      confirmationMessage = message;
+      renderCookieConfirmation();
       showView("d");
       window.setTimeout(() => cookiePanel.classList.remove("show"), 2400);
     };
@@ -511,10 +546,12 @@ export function initializeForms(): void {
     const hero = first<HTMLElement>(".hero");
     const contact = first<HTMLElement>("#contact");
     const nearby = first<HTMLElement>("#projects");
+    const footer = first<HTMLElement>(".ft");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.target === contact) document.body.classList.toggle("contact-in", entry.isIntersecting);
         if (entry.target === nearby) document.body.classList.toggle("nearby-in", entry.isIntersecting);
+        if (entry.target === footer) document.body.classList.toggle("footer-in", entry.isIntersecting);
         if (entry.target !== hero) continue;
         document.body.classList.toggle("hero-in", entry.isIntersecting);
         if (!entry.isIntersecting && window.MS._ck) {
@@ -526,5 +563,6 @@ export function initializeForms(): void {
     if (hero) observer.observe(hero);
     if (contact) observer.observe(contact);
     if (nearby) observer.observe(nearby);
+    if (footer) observer.observe(footer);
   }
 }

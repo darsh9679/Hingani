@@ -1,20 +1,23 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import pageMarkup from "./content/page.html?raw";
 import { initializeForms } from "./runtime/forms";
+import { initializeLanguage } from "./runtime/language";
 import { initializeNavigation } from "./runtime/navigation";
 import { initializeUi } from "./runtime/ui";
 
 export default function App() {
   const initialized = useRef(false);
+  const content = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (initialized.current) return;
+  useLayoutEffect(() => {
+    if (initialized.current || !content.current) return;
     initialized.current = true;
 
+    initializeLanguage(content.current);
     initializeUi();
     initializeForms();
     initializeNavigation();
   }, []);
 
-  return <div id="site-content" dangerouslySetInnerHTML={{ __html: pageMarkup }} />;
+  return <div id="site-content" ref={content} dangerouslySetInnerHTML={{ __html: pageMarkup }} />;
 }

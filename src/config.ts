@@ -11,7 +11,7 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   PHONE: import.meta.env.VITE_CONTACT_PHONE || "",
   PHONE_LABEL: import.meta.env.VITE_CONTACT_PHONE_LABEL || "",
-  WA: import.meta.env.VITE_WHATSAPP_NUMBER || "",
+  WA: import.meta.env.VITE_WHATSAPP_NUMBER || "918104416245",
   ENDPOINT: import.meta.env.VITE_ENQUIRY_ENDPOINT || "",
   GA: import.meta.env.VITE_GA_ID || "",
   RERA: import.meta.env.VITE_RERA_NUMBER || "",

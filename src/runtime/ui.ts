@@ -1,3 +1,5 @@
+import { bindCopy, onLanguageChange, translate } from "./language";
+
 export function initializeUi() {
 const $ = <T extends Element = HTMLElement>(selector: string, context: ParentNode = document): T[] =>
   Array.from(context.querySelectorAll<T>(selector));
@@ -15,7 +17,7 @@ const PHOTOS: Record<string,string>={
 8:"assets/marelle-arrival.jpg",9:"assets/marelle-amenity-central-park.jpg",10:"assets/marelle-terrace.jpg",
 11:"assets/marelle-hero-studio.jpg",12:"assets/marelle-villa.jpg",
 13:"assets/marelle-villa.jpg",15:"assets/marelle-townhouse.jpg",17:"assets/marelle-bungalow.jpg",18:"assets/marelle-apartment.jpg",
-19:"assets/marelle-amenity-central-park.jpg",20:"assets/marelle-masterplan.jpg",21:"assets/marelle-apartment.jpg",22:"assets/marelle-arrival.jpg",23:"assets/milton-educational-university.jpg",24:"assets/milton-nearby-hospital.jpg",25:"assets/milton-community-clubhouse.jpg",26:"assets/milton-mini-supermarket.jpg",27:"assets/milton-community-gym.jpg",
+19:"assets/marelle-amenity-central-park.jpg",21:"assets/marelle-apartment.jpg",22:"assets/marelle-arrival.jpg",23:"assets/milton-educational-university.jpg",24:"assets/milton-nearby-hospital.jpg",25:"assets/milton-community-clubhouse.jpg",26:"assets/milton-mini-supermarket.jpg",27:"assets/milton-community-gym.jpg",
 28:"assets/milton-lig-g3-apartments.jpg",29:"assets/milton-ews-row-housing.jpg",30:"assets/milton-lig-living-room.jpg",31:"assets/milton-lig-dining-room.jpg",32:"assets/milton-lig-kitchen.jpg",33:"assets/milton-lig-master-bedroom.jpg",34:"assets/milton-lig-kids-bedroom.jpg",35:"assets/milton-lig-bath-toilet.jpg",36:"assets/milton-lig-balcony.jpg",37:"assets/milton-lig-utility.jpg",38:"assets/milton-amenity-community-park.jpg",39:"assets/milton-community-pavilion.jpg",40:"assets/milton-bungalow-collection.jpg",
 hero:"assets/marelle-hero-studio.jpg",residence:"assets/marelle-villa.jpg",arrival:"assets/marelle-arrival.jpg",
 park:"assets/marelle-amenity-central-park.jpg",clubhouse:"assets/marelle-amenity-clubhouse.jpg",play:"assets/marelle-amenity-play-area.jpg",path:"assets/marelle-amenity-jogging-track.jpg",court:"assets/marelle-amenity-sports-court.jpg"
@@ -49,18 +51,117 @@ if(!dy)for(let j=0;j<9;j++)s+=`<rect x="${sx-70+r()*140|0}" y="${hz+6+j*15}" wid
 s+=`<rect y="${H-150}" width="${W}" height="150" fill="#0a0a0d"/><rect y="${H-176}" width="620" height="26" fill="#17110e"/>`;tr(5,1);tr(4,0)}
 s+=`<rect y="${H-260}" width="${W}" height="260" fill="url(#d)"/><rect width="${W}" height="${H}" filter="url(#n)" opacity=".16"/></svg>`;
 return cache[ky]=`url("data:image/svg+xml,${encodeURIComponent(s)}")`}
-const img=(e:HTMLElement,i:number)=>{const mobile=matchMedia("(max-width:760px)").matches,hero=Boolean(e.closest(".hero")),mobileHero=hero&&mobile,desktopHero=hero&&!mobile,loc=e.closest<HTMLElement>(".lc-c")?.dataset.location,locPhoto=loc?LOCATION_PHOTOS[loc]:undefined,p=locPhoto?(mobile?locPhoto.mobile:locPhoto.wide):mobileHero?"assets/milton-mobile-hero.jpg":desktopHero?"assets/milton-hero-desktop-v2.jpg":PHOTOS[e.dataset.photo||""]||PHOTOS[i],src=p?`url("${new URL(p,document.baseURI).href}")`:scene(i);if(e.classList.contains("pn")){e.style.backgroundImage="none";e.style.setProperty("--panel-image",src)}else e.style.backgroundImage=src};
+const heroPhoto = (mobile: boolean): string =>
+  mobile ? "assets/milton-mobile-hero.jpg" : "assets/milton-hero-desktop-v2.jpg";
+
+const img = (element: HTMLElement, index: number): void => {
+  const mobile = matchMedia("(max-width:760px)").matches;
+  const location = element.closest<HTMLElement>(".lc-c")?.dataset.location;
+  const locationPhoto = location ? LOCATION_PHOTOS[location] : undefined;
+  let photo = PHOTOS[element.dataset.photo || ""] || PHOTOS[index];
+  if (locationPhoto) photo = mobile ? locationPhoto.mobile : locationPhoto.wide;
+  else if (element.closest(".hero")) photo = heroPhoto(mobile);
+
+  const source = photo ? `url("${new URL(photo, document.baseURI).href}")` : scene(index);
+  if (element.classList.contains("pn")) {
+    element.style.backgroundImage = "none";
+    element.style.setProperty("--panel-image", source);
+  } else {
+    element.style.backgroundImage = source;
+  }
+};
 $("[data-s]").forEach(e=>{if(e.tagName!=="LI")img(e,+(e.dataset.s||"0"))});
 addEventListener("resize",()=>{const hero=document.querySelector<HTMLElement>(".hero>.im");if(hero)img(hero,+(hero.dataset.s||"0"));document.querySelectorAll<HTMLElement>(".lc-c>.im").forEach(e=>img(e,+(e.dataset.s||"0")))});
-function split(el:HTMLElement){[...el.childNodes].forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const f=document.createDocumentFragment();(n.textContent||"").split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement("span");s.className="w";s.textContent=t;f.append(s)});n.replaceWith(f)}else if(n instanceof HTMLElement&&n.classList.contains("inl"))n.classList.add("w")})}
-$(".rv .rs-ln").forEach(split);const headings=$<HTMLElement & {_w?:HTMLElement[]}>(".rv");headings.forEach(h=>{split(h);h._w=$(".w",h)});
-$(".spl").forEach(h=>{const x=h.textContent||"";h.setAttribute("aria-label",x);h.innerHTML=[...x].map((c,i)=>`<i aria-hidden="true" style="--d:${i}">${c===" "?"&nbsp;":c}</i>`).join("")});
-const pre=$1<HTMLElement>(".pre"),pi=$1<HTMLElement>(".pre .im"),pc=$1<HTMLElement>(".pre b");
-function done(){dispatchEvent(new Event('rdy'));pre.classList.add('out');B.classList.remove("lock");B.classList.add("ready");setTimeout(()=>pre.remove(),1300);tick()}
-function startPre(){let seen;try{seen=sessionStorage.getItem("ms-pre");sessionStorage.setItem("ms-pre","1")}catch(e){}if(seen||matchMedia("(prefers-reduced-motion:reduce)").matches)done();
-else{const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/900),e=1-Math.pow(1-p,3),v=45*(1-e);pc.textContent=String(Math.round(p*100)).padStart(3,"0");pi.style.clipPath=`inset(${v}% ${v}%)`;p<1?requestAnimationFrame(f):setTimeout(done,150)})(t0)}}
-const rv=headings,navA=$<HTMLAnchorElement>("nav ul a"),secs=navA.map(a=>$1<HTMLElement>(a.hash));
+const headings = $<HTMLElement & { _w?: HTMLElement[] }>(".rv");
+const wordGroups: Array<{ container: HTMLElement; english: string }> = [];
+for (const heading of [...headings, ...$(".rv .rs-ln")]) {
+  for (const node of Array.from(heading.childNodes)) {
+    if (node instanceof HTMLElement && node.classList.contains("inl")) node.classList.add("w");
+    if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+    const container = document.createElement("span");
+    container.className = "heading-words";
+    wordGroups.push({ container, english: node.textContent });
+    node.replaceWith(container);
+  }
+}
+const locationHeadings = $(".spl").map((heading) => ({ heading, english: heading.textContent ?? "" }));
+function renderHeadings() {
+  for (const { container, english } of wordGroups) {
+    const words = translate(english).split(/(\s+)/).map((part) => {
+      if (!part.trim()) return document.createTextNode(part);
+      const word = document.createElement("span");
+      word.className = "w";
+      word.textContent = part;
+      return word;
+    });
+    container.replaceChildren(...words);
+  }
+  headings.forEach((heading) => { heading._w = $(".w", heading); });
+  locationHeadings.forEach(({ heading, english }) => {
+    const label = translate(english);
+    heading.setAttribute("aria-label", label);
+    const parts = document.documentElement.lang === "mr" ? [label] : Array.from(label);
+    heading.replaceChildren(...parts.map((part, index) => {
+      const character = document.createElement("i");
+      character.setAttribute("aria-hidden", "true");
+      character.style.setProperty("--d", String(index));
+      character.textContent = part === " " ? "\u00a0" : part;
+      return character;
+    }));
+  });
+}
+renderHeadings();
+onLanguageChange(() => { renderHeadings(); tick(); });
+const preloader = $1<HTMLElement>(".pre");
+
+function finishLoading(immediate = false): void {
+  if (B.classList.contains("ready")) return;
+  if (immediate) preloader.remove();
+  else {
+    preloader.classList.add("out");
+    window.setTimeout(() => preloader.remove(), 240);
+  }
+  B.classList.remove("lock");
+  B.classList.add("ready");
+  // The page markup can mount after the browser tries to follow a shared plan link.
+  if (location.hash === "#master-plan") {
+    $1("#master-plan").scrollIntoView({ behavior: "instant" });
+  }
+  dispatchEvent(new Event("rdy"));
+  tick();
+}
+
+function startPre(): void {
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem("ms-pre") === "1";
+    sessionStorage.setItem("ms-pre", "1");
+  } catch {
+    // The loader works without browser storage.
+  }
+  if (seen || matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    finishLoading(true);
+    return;
+  }
+
+  const image = new Image();
+  image.fetchPriority = "high";
+  image.src = heroPhoto(matchMedia("(max-width:760px)").matches);
+  const timeout = window.setTimeout(finishLoading, 650);
+  void image.decode().catch(() => undefined).finally(() => {
+    window.clearTimeout(timeout);
+    finishLoading();
+  });
+}
+const rv=headings,navA=$<HTMLAnchorElement>('#nv-links a[href^="#"]:not([aria-current="page"])'),secs=navA.map(a=>$1<HTMLElement>(a.hash));
+const planLayout = $1(".mp-layout");
+const quickActions = $1(".quick-actions");
 function tick(){const vh=innerHeight;
+  const plan = planLayout.getBoundingClientRect();
+  const shortcuts = quickActions.getBoundingClientRect();
+  quickActions.classList.toggle("over-plan",
+    plan.right > shortcuts.left && plan.top < shortcuts.bottom && plan.bottom > shortcuts.top
+  );
 rv.forEach(h=>{const r=h.getBoundingClientRect(),p=Math.min(1,Math.max(0,(vh*.92-r.top)/(vh*.6))),words=h._w||[],n=words.length;words.forEach((w,i)=>w.classList.toggle("on",p*(n+1)>i+.5))});
 let c=-1,bt=-1e9;secs.forEach((s,i)=>{const t=s.getBoundingClientRect().top;if(t<vh*.5&&t>bt){bt=t;c=i}});let ls=null,lt2=-1e9;$('section').forEach(s=>{const t=s.getBoundingClientRect().top;if(t<vh*.5&&t>lt2){lt2=t;ls=s}});if(ls&&!secs.includes(ls))c=-1;navA.forEach((a,i)=>a.classList.toggle("on",i==c))}
 let q=0;const go=()=>{if(!q){q=1;requestAnimationFrame(()=>{tick();q=0})}};
@@ -69,7 +170,10 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 $("[data-n].num").forEach(e=>io.observe(e));
 const pn=$(".pn");pn.forEach(p=>{const on=()=>pn.forEach(x=>{x.classList.toggle("on",x===p);x.setAttribute("aria-expanded",String(x===p))});p.onclick=on;p.onfocus=on;p.onmouseenter=()=>{if(matchMedia("(hover:hover)").matches)on()}});
 const li=$(".faq li"),fi=$1<HTMLElement>(".fim");
-li.forEach(l=>{const trigger=l.firstElementChild as HTMLElement;trigger.onclick=()=>{const o=l.classList.contains("on");li.forEach(x=>{x.classList.remove("on");(x.firstElementChild as HTMLElement).setAttribute("aria-expanded","false")});if(!o){l.classList.add("on");trigger.setAttribute("aria-expanded","true");fi.style.opacity="0";setTimeout(()=>{fi.dataset.s=l.dataset.s||"";img(fi,+(l.dataset.s||"0"));(fi.firstElementChild as HTMLElement).textContent=l.dataset.c||"";fi.style.opacity="1"},300)}}});
+let faqCaption = "Affordable living";
+const renderFaqCaption = () => { (fi.firstElementChild as HTMLElement).textContent = translate(faqCaption); };
+onLanguageChange(renderFaqCaption);
+li.forEach(l=>{const trigger=l.firstElementChild as HTMLElement;trigger.onclick=()=>{const o=l.classList.contains("on");li.forEach(x=>{x.classList.remove("on");(x.firstElementChild as HTMLElement).setAttribute("aria-expanded","false")});if(!o){l.classList.add("on");trigger.setAttribute("aria-expanded","true");fi.style.opacity="0";setTimeout(()=>{fi.dataset.s=l.dataset.s||"";img(fi,+(l.dataset.s||"0"));faqCaption=l.dataset.c||"";renderFaqCaption();fi.style.opacity="1"},300)}}});
 if (matchMedia("(hover:hover)").matches) {
   const cursor = $1<HTMLElement>(".cur");
   let x = 0, y = 0, targetX = 0, targetY = 0;
@@ -85,7 +189,7 @@ if (matchMedia("(hover:hover)").matches) {
     }
     cursorVisible = Boolean(showCue);
     cursor.classList.toggle("big", cursorVisible);
-    cursor.textContent = showCue?.dataset.cur || "";
+    cursor.textContent = translate(showCue?.dataset.cur || "");
   });
   document.documentElement.addEventListener("pointerleave", () => {
     cursorVisible = false;
@@ -102,6 +206,12 @@ if (matchMedia("(hover:hover)").matches) {
 const L=(a:number,b:number,t:number)=>a+(b-a)*t,cl=(v:number,a=0,b=1)=>Math.min(b,Math.max(a,v)),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,fx:Array<(dt:number)=>void>=[];let pjr:()=>void=()=>{},lt=performance.now();(function lp(n:number){requestAnimationFrame(lp);const dt=Math.min(.05,(n-lt)/1e3);lt=n;fx.forEach(f=>{try{f(dt)}catch(e){}})})(lt);
 /* Residence parallax + Location pinned track: one smoothed loop */
 {const ss=(a:number,b:number,x:number)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},par=$<HTMLElement & {_y?:number}>('[data-p]'),hs=$1<HTMLElement>('.lc'),trk=$1<HTMLElement>('.lc-t'),cs=$('.lc-c'),stk=$1<HTMLElement>('.lc-k'),rn=$1<HTMLElement>('.lc-n'),pf=$1<HTMLElement>('.lc-pg b'),fg=$1<SVGCircleElement>('.lc-ring .fg'),el=$1<HTMLElement>('.lc-el'),vt=$1<HTMLElement>('.lc-v'),RO=['I','II','III'],N=cs.length;let sp=0,ai=-1,fs=1;
+const renderLocation = () => {
+  const selected = cs[Math.max(0, ai)];
+  el.textContent = translate(selected.dataset.el || "");
+  vt.textContent = translate(selected.dataset.vt || "");
+};
+onLanguageChange(renderLocation);
 const rsf=$1('.rs-fl'),rsi=$('.rs-i'),rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){rsi.forEach(x=>x.classList.add('in'));rio.disconnect()}}),{threshold:0,rootMargin:'0px 0px -10% 0px'});rsf?rio.observe(rsf):rsi.forEach(x=>x.classList.add('in'));
 fx.push(dt=>{const vh=innerHeight,k=1-Math.exp(-dt*8);
 par.forEach(e=>{const r=(e.parentElement||e).getBoundingClientRect(),t=(r.top+r.height/2-vh/2)*Number(e.dataset.p||0);e._y=e._y==null||RM?t:L(e._y,t,k);e.style.transform=`translate3d(0,${e._y.toFixed(1)}px,0)`});
@@ -110,7 +220,7 @@ const r=hs.getBoundingClientRect(),p=cl(-r.top/(r.height-vh));sp=fs||RM?p:L(sp,p
 trk.style.transform=`translate3d(${(-T*st).toFixed(3)}vw,0,0)`;
 let mx=0;cs.forEach((c,i)=>{const e=1-ss(.2,.46,Math.abs(x-i));mx=Math.max(mx,e);c.style.setProperty('--e',e.toFixed(3));c.style.zIndex=String(e>.95?9:i+1);c.classList.toggle('in',e>.8)});
 stk.classList.toggle('inv',mx>.55);
-const a=cl(Math.round(xc),0,N-1);if(a!=ai){ai=a;rn.textContent=RO[a];el.textContent=cs[a].dataset.el;vt.textContent=cs[a].dataset.vt}
+const a=cl(Math.round(xc),0,N-1);if(a!=ai){ai=a;rn.textContent=RO[a];renderLocation()}
 pf.style.transform=`scaleX(${cl(x/(N-1)).toFixed(3)})`;fg.style.strokeDashoffset=(214*(1-sp)).toFixed(1)})}
 
 {
@@ -141,8 +251,8 @@ pf.style.transform=`scaleX(${cl(x/(N-1)).toFixed(3)})`;fg.style.strokeDashoffset
     (entries[tab.dataset.connectivity||'education']||entries.education).forEach(entry=>{
       const row=document.createElement('li'),icon=document.createElement('span'),svg=document.createElementNS(svgNs,'svg'),path=document.createElementNS(svgNs,'path'),name=document.createElement('span');
       icon.className='rs-connect-icon';icon.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');path.setAttribute('d',entry.icon);svg.append(path);icon.append(svg);
-      name.className='rs-connect-name';name.textContent=entry.name;row.append(icon,name);
-      if(entry.distance){const distance=document.createElement('span');distance.className='rs-connect-distance';distance.textContent=entry.distance;row.append(distance)}
+      name.className='rs-connect-name';name.textContent=translate(entry.name);row.append(icon,name);
+      if(entry.distance){const distance=document.createElement('span');distance.className='rs-connect-distance';distance.textContent=translate(entry.distance);row.append(distance)}
       list.append(row);
     });
     panel.replaceChildren(list);
@@ -155,10 +265,16 @@ pf.style.transform=`scaleX(${cl(x/(N-1)).toFixed(3)})`;fg.style.strokeDashoffset
       if(next<0)return;event.preventDefault();selectConnectivity(next,true);
     });
   });
-  selectConnectivity(Math.max(0,tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true')));
+  const renderConnectivity = () => selectConnectivity(Math.max(0,tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true')));
+  renderConnectivity();
+  onLanguageChange(renderConnectivity);
 }
 
-$('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=nt?'dark':'light';const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=nt?'#08090a':'#efede8';b.setAttribute('aria-pressed',String(!!nt));(b.firstElementChild as HTMLElement).textContent=nt?'Dusk':'Night';$('[data-s]').forEach(e=>{if(e.tagName!=='LI')img(e,+(e.dataset.s||"0"))});pjr()});
+$('.sk').forEach(b=>{
+  const renderThemeLabel = () => { (b.firstElementChild as HTMLElement).textContent = translate(nt ? 'Dusk' : 'Night'); };
+  onLanguageChange(renderThemeLabel);
+  b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=nt?'dark':'light';const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=nt?'#08090a':'#efede8';b.setAttribute('aria-pressed',String(!!nt));renderThemeLabel();$('[data-s]').forEach(e=>{if(e.tagName!=='LI')img(e,+(e.dataset.s||"0"))});pjr()};
+});
 {const r=$1<HTMLAnchorElement>('.rot'),s=r.firstElementChild as SVGElement;let a=0,k=1;fx.push(dt=>{const target=r.matches(':hover,:focus-visible')?4:1;k+=(target-k)*(1-Math.exp(-dt*8));if(!RM){a=(a+dt*360/14*k)%360;s.style.transform=`rotate(${a}deg)`}})}
 {
   const residences = [
@@ -210,6 +326,8 @@ $('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=
     </button>`).join("");
 
   const tabButtons = $<HTMLButtonElement>('[role="tab"]', tabs);
+  const renderTabs = bindCopy(tabs);
+  let renderPanel = () => {};
   let activeIndex = 0;
   let left = 0, right = 0, leftSpeed = 0, rightSpeed = 0;
   let targetLeft = 0, targetRight = 0, leftEase = .2, rightEase = .2;
@@ -247,6 +365,7 @@ $('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=
         <button class="pill" type="button" data-enq="${residence.title}" data-ev="residence_cta">Get price &amp; plan <span aria-hidden="true">→</span></button>
       </div>
       <div class="im" data-s="${residence.image}"></div>`;
+    renderPanel = bindCopy(panel);
     img(panel.lastElementChild as HTMLElement, residence.image);
     panel.classList.remove("in");
     void panel.offsetWidth;
@@ -283,9 +402,25 @@ $('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=
     left = targetLeft;
     right = targetRight;
   });
+  onLanguageChange(() => {
+    renderTabs();
+    renderPanel();
+    updateTabBounds();
+  });
   selectResidence(0, true);
 }
-{const P: Array<[string,string,number]>=[['Educational University','A place for learning and growth.',23],['Hospital','Healthcare within easy reach.',24],['Clubhouse','A shared place to meet and unwind.',25],['Mini supermarket','Planned daily essentials, close to home.',26],['Gym','Planned health club and fitness space.',27]],ls=$1<HTMLOListElement>('.pjl'),cv=$1<HTMLCanvasElement>('.pjv canvas'),pv=$1<HTMLElement>('.pjv'),c=cv.getContext('2d')!,W=cv.width,H=cv.height,sm=document.createElement('canvas'),sc=sm.getContext('2d')!,ims:Record<string,HTMLImageElement>={};let cur=0,tg=-1,pf=0;ls.innerHTML=P.map((p,i)=>`<li><button class='pr' data-cur='view'><i>0${i+1}</i><b>${p[0]}</b><span>${p[1]}</span></button></li>`).join('');const rows=Array.from(ls.querySelectorAll<HTMLButtonElement>('.pr'));const dr=(m,b)=>{if(!m.complete||!m.naturalWidth)return;const w=Math.max(1,W/b|0),h=Math.max(1,H/b|0),iw=m.naturalWidth,ih=m.naturalHeight,s=Math.max(w/iw,h/ih),a=w/s,d=h/s;sm.width=w;sm.height=h;sc.drawImage(m,(iw-a)/2,(ih-d)/2,a,d,0,0,w,h);c.imageSmoothingEnabled=false;c.drawImage(sm,0,0,w,h,0,0,W,H)};const ld=i=>{const k=i+'-'+nt;if(!ims[k]){const m=new Image();m.onload=()=>{if(tg<0&&P[cur][2]==i)dr(m,1)};m.src=PHOTOS[i]||scene(i).slice(5,-2);ims[k]=m}return ims[k]};pjr=()=>dr(ld(P[cur][2]),1);const pick=i=>{if(i==tg||(i==cur&&tg<0))return;tg=i;pf=0;rows.forEach((r,j)=>r.classList.toggle('on',j==i));$1('.pjc').textContent=P[i][0]+' — '+P[i][1];cv.setAttribute('aria-label',P[i][0]+'. '+P[i][1])};rows.forEach((r,i)=>{r.onclick=()=>pick(i);r.onfocus=()=>pick(i);r.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches)pick(i)}});P.forEach(p=>ld(p[2]));rows[0].classList.add('on');$1('.pjc').textContent=P[0][0]+' — '+P[0][1];cv.setAttribute('aria-label',P[0][0]+'. '+P[0][1]);fx.push(dt=>{if(tg<0)return;pf+=dt/(RM?.01:.9);const e=pf<.5?pf*2:Math.max(0,(1-pf)*2);if(pf>=.5)cur=tg;dr(ld(P[cur][2]),1+(Math.pow(e,1.5)*47|0));if(pf>=1){tg=-1;pjr()}});pv.onpointermove=e=>{const r=pv.getBoundingClientRect();cv.style.transform=`scale(1.06) translate(${((e.clientX-r.left)/r.width-.5)*-16}px,${((e.clientY-r.top)/r.height-.5)*-16}px)`};pv.onpointerleave=()=>cv.style.transform=''}
+{const P: Array<[string,string,number]>=[['Educational University','A place for learning and growth.',23],['Hospital','Healthcare within easy reach.',24],['Clubhouse','A shared place to meet and unwind.',25],['Mini supermarket','Planned daily essentials, close to home.',26],['Gym','Planned health club and fitness space.',27]],ls=$1<HTMLOListElement>('.pjl'),cv=$1<HTMLCanvasElement>('.pjv canvas'),pv=$1<HTMLElement>('.pjv'),c=cv.getContext('2d')!,W=cv.width,H=cv.height,sm=document.createElement('canvas'),sc=sm.getContext('2d')!,ims:Record<string,HTMLImageElement>={};let cur=0,tg=-1,pf=0;ls.innerHTML=P.map((p,i)=>`<li><button class='pr' data-cur='view'><i>0${i+1}</i><b>${p[0]}</b><span>${p[1]}</span></button></li>`).join('');const rows=Array.from(ls.querySelectorAll<HTMLButtonElement>('.pr'));
+const renderNearbyRows = bindCopy(ls);
+const renderNearbyCaption = (index: number) => {
+  const [name, description] = P[index].map((part) => translate(String(part)));
+  $1('.pjc').textContent = `${name} — ${description}`;
+  cv.setAttribute('aria-label', `${name}. ${description}`);
+};
+onLanguageChange(() => {
+  renderNearbyRows();
+  renderNearbyCaption(tg >= 0 ? tg : cur);
+});
+const dr=(m,b)=>{if(!m.complete||!m.naturalWidth)return;const w=Math.max(1,W/b|0),h=Math.max(1,H/b|0),iw=m.naturalWidth,ih=m.naturalHeight,s=Math.max(w/iw,h/ih),a=w/s,d=h/s;sm.width=w;sm.height=h;sc.drawImage(m,(iw-a)/2,(ih-d)/2,a,d,0,0,w,h);c.imageSmoothingEnabled=false;c.drawImage(sm,0,0,w,h,0,0,W,H)};const ld=i=>{const k=i+'-'+nt;if(!ims[k]){const m=new Image();m.onload=()=>{if(tg<0&&P[cur][2]==i)dr(m,1)};m.src=PHOTOS[i]||scene(i).slice(5,-2);ims[k]=m}return ims[k]};pjr=()=>dr(ld(P[cur][2]),1);const pick=i=>{if(i==tg||(i==cur&&tg<0))return;tg=i;pf=0;rows.forEach((r,j)=>r.classList.toggle('on',j==i));renderNearbyCaption(i)};rows.forEach((r,i)=>{r.onclick=()=>pick(i);r.onfocus=()=>pick(i);r.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches)pick(i)}});P.forEach(p=>ld(p[2]));rows[0].classList.add('on');renderNearbyCaption(0);fx.push(dt=>{if(tg<0)return;pf+=dt/(RM?.01:.9);const e=pf<.5?pf*2:Math.max(0,(1-pf)*2);if(pf>=.5)cur=tg;dr(ld(P[cur][2]),1+(Math.pow(e,1.5)*47|0));if(pf>=1){tg=-1;pjr()}});pv.onpointermove=e=>{const r=pv.getBoundingClientRect();cv.style.transform=`scale(1.06) translate(${((e.clientX-r.left)/r.width-.5)*-16}px,${((e.clientY-r.top)/r.height-.5)*-16}px)`};pv.onpointerleave=()=>cv.style.transform=''}
 {
   const G: Array<[number,string,string]>=[
     [9,'Central park','park'],
@@ -299,6 +434,12 @@ $('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=
   ks.forEach((e,i)=>img(e,G[i][0]));
   dots.innerHTML=G.map((g,i)=>"<button class='amenity-dot' type='button' aria-label='Show "+g[1]+"' aria-pressed='"+(i===0)+"'></button>").join('');
   const db=Array.from(dots.children) as HTMLButtonElement[];
+  const renderSlides = bindCopy(tc);
+  const renderDots = bindCopy(dots);
+  onLanguageChange(() => {
+    renderSlides();
+    renderDots();
+  });
   let p=0,target=0,springV=0,drag: {x:number;p:number;t:number;v:number}|null=null,moved=false,hover=false,focus=false,tm=0;
   const unit=()=>Math.max(1,ks[0].getBoundingClientRect().width*.86);
   const offset=(i,pos)=>{let d=i-pos;return ((((d+N/2)%N)+N)%N)-N/2};
@@ -368,6 +509,52 @@ $('.sk').forEach(b=>b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=
     });
     db.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
   });
+}
+
+{
+  const dialog = $1<HTMLDialogElement>("#mp-viewer");
+  const viewport = $1<HTMLElement>(".mp-viewport", dialog);
+  const zoomIn = $1<HTMLButtonElement>(".mp-plus", dialog);
+  const zoomOut = $1<HTMLButtonElement>(".mp-minus", dialog);
+  let zoom = 1;
+
+  function setZoom(next: number) {
+    // Keep the same area of the plan in view as its dimensions change.
+    const x = (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth;
+    const y = (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight;
+    zoom = next;
+    viewport.style.setProperty("--zoom", String(zoom));
+    viewport.classList.toggle("is-zoomed", zoom > 1);
+    zoomOut.disabled = zoom === 1;
+    zoomIn.disabled = zoom === 8;
+    viewport.scrollLeft = x * viewport.scrollWidth - viewport.clientWidth / 2;
+    viewport.scrollTop = y * viewport.scrollHeight - viewport.clientHeight / 2;
+  }
+
+  $1(".mp-sheet").onclick = () => {
+    dialog.showModal();
+    setZoom(1);
+    if (viewport.clientWidth < 760) setZoom(2);
+  };
+  zoomIn.onclick = () => setZoom(zoom * 2);
+  zoomOut.onclick = () => setZoom(zoom / 2);
+  $1(".mp-fit", dialog).onclick = () => setZoom(1);
+  dialog.onclick = event => {
+    if (event.target === dialog) dialog.close();
+  };
+
+  // Touch devices pan by scrolling the viewport natively.
+  viewport.onpointerdown = event => {
+    if (zoom === 1 || event.pointerType !== "mouse" || event.button !== 0) return;
+    viewport.setPointerCapture(event.pointerId);
+    const startX = event.clientX + viewport.scrollLeft;
+    const startY = event.clientY + viewport.scrollTop;
+    viewport.onpointermove = move => {
+      viewport.scrollLeft = startX - move.clientX;
+      viewport.scrollTop = startY - move.clientY;
+    };
+  };
+  viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
 }
 
 startPre();
