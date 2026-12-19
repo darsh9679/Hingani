@@ -52,8 +52,16 @@ export function initializeForms(): void {
       script.onerror = () => console.error("Milton Solar: Zoho form script could not be loaded.");
       document.body.append(script);
     };
-    appendScript(runtimeUrl, undefined, () => appendScript(analyticsUrl, "wf_anal"));
-
+    appendScript(runtimeUrl, undefined, () => {
+      appendScript(analyticsUrl, "wf_anal", () => {
+        // A visitor can enter a field before Zoho attaches its focusin/focusout pair.
+        // Initialise that field without moving focus or interrupting typing.
+        const active = document.activeElement;
+        if (active?.matches("input, select") && zohoForm.contains(active)) {
+          active.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+        }
+      });
+    });
   }
 
   const onlyDigits = (value: string): string => value.replace(/\D/g, "");
@@ -434,7 +442,6 @@ export function initializeForms(): void {
 
   const cookiePanel = first<HTMLElement>("#ck");
   if (cookiePanel) {
-    const content = first<HTMLElement>(".cb", cookiePanel);
     const views = all<HTMLElement>(".cs", cookiePanel);
     const switches = all<HTMLButtonElement>('[role="switch"]', cookiePanel);
     const storageKey = "ms-consent";
@@ -442,19 +449,14 @@ export function initializeForms(): void {
 
     const showView = (view: string): void => {
       views.forEach((item) => item.classList.toggle("on", item.dataset.v === view));
-      const activeView = first<HTMLElement>(".cs.on", cookiePanel);
-      if (content && activeView) content.style.height = `${activeView.scrollHeight}px`;
+      cookiePanel.scrollTop = 0;
     };
 
     const renderCookieConfirmation = (): void => {
       const confirmation = first<HTMLElement>(".dn p", cookiePanel);
       if (confirmation) confirmation.textContent = translate(confirmationMessage);
     };
-    onLanguageChange(() => {
-      renderCookieConfirmation();
-      const activeView = first<HTMLElement>(".cs.on", cookiePanel);
-      if (activeView?.dataset.v) showView(activeView.dataset.v);
-    });
+    onLanguageChange(renderCookieConfirmation);
 
     const applyConsent = (preferences: ConsentPreferences): void => {
       window.MS._a = preferences.a;

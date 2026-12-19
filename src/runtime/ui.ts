@@ -124,10 +124,9 @@ function finishLoading(immediate = false): void {
   }
   B.classList.remove("lock");
   B.classList.add("ready");
-  // The page markup can mount after the browser tries to follow a shared plan link.
-  if (location.hash === "#master-plan") {
-    $1("#master-plan").scrollIntoView({ behavior: "instant" });
-  }
+  // Shared section links can resolve before React has mounted the page.
+  const section = document.getElementById(location.hash.slice(1));
+  if (section?.matches("header, section")) section.scrollIntoView({ behavior: "instant" });
   dispatchEvent(new Event("rdy"));
   tick();
 }
@@ -155,14 +154,26 @@ function startPre(): void {
   });
 }
 const rv=headings,navA=$<HTMLAnchorElement>('#nv-links a[href^="#"]:not([aria-current="page"])'),secs=navA.map(a=>$1<HTMLElement>(a.hash));
-const planLayout = $1(".mp-layout");
 const quickActions = $1(".quick-actions");
-function tick(){const vh=innerHeight;
-  const plan = planLayout.getBoundingClientRect();
+// Keep the fixed shortcuts clear of controls and copy, including the sticky location dial.
+const protectedContent = $(
+  ".hero-actions .pill, .stats, .rs-in, .rs-side, .rs-values, .rs-c figcaption, #architecture .acc, " +
+  ".lt-head, .lq, .pp > div, .pjw, .tg-head, .tc, .amenity-controls, .mp-layout, " +
+  ".lc-ring, .faq ul, .ct-grid, .ft-main, .ft-links"
+);
+function positionQuickActions() {
   const shortcuts = quickActions.getBoundingClientRect();
-  quickActions.classList.toggle("over-plan",
-    plan.right > shortcuts.left && plan.top < shortcuts.bottom && plan.bottom > shortcuts.top
-  );
+  const overlaps = protectedContent.some(element => {
+    const rect = element.getBoundingClientRect();
+    return rect.right > shortcuts.left - 6 && rect.top < shortcuts.bottom + 6 && rect.bottom > shortcuts.top - 6;
+  });
+  quickActions.classList.toggle("over-content", overlaps);
+}
+const shortcutObserver = new ResizeObserver(positionQuickActions);
+shortcutObserver.observe(quickActions);
+shortcutObserver.observe(B);
+function tick(){const vh=innerHeight;
+  positionQuickActions();
 rv.forEach(h=>{const r=h.getBoundingClientRect(),p=Math.min(1,Math.max(0,(vh*.92-r.top)/(vh*.6))),words=h._w||[],n=words.length;words.forEach((w,i)=>w.classList.toggle("on",p*(n+1)>i+.5))});
 let c=-1,bt=-1e9;secs.forEach((s,i)=>{const t=s.getBoundingClientRect().top;if(t<vh*.5&&t>bt){bt=t;c=i}});let ls=null,lt2=-1e9;$('section').forEach(s=>{const t=s.getBoundingClientRect().top;if(t<vh*.5&&t>lt2){lt2=t;ls=s}});if(ls&&!secs.includes(ls))c=-1;navA.forEach((a,i)=>a.classList.toggle("on",i==c))}
 let q=0;const go=()=>{if(!q){q=1;requestAnimationFrame(()=>{tick();q=0})}};
@@ -272,7 +283,7 @@ pf.style.transform=`scaleX(${cl(x/(N-1)).toFixed(3)})`;fg.style.strokeDashoffset
 }
 
 $('.sk').forEach(b=>{
-  const renderThemeLabel = () => { (b.firstElementChild as HTMLElement).textContent = translate(nt ? 'Dusk' : 'Night'); };
+  const renderThemeLabel = () => { (b.firstElementChild as HTMLElement).textContent = translate(nt ? 'Day' : 'Night'); };
   onLanguageChange(renderThemeLabel);
   b.onclick=()=>{nt^=1;document.documentElement.dataset.theme=nt?'dark':'light';const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=nt?'#08090a':'#efede8';b.setAttribute('aria-pressed',String(!!nt));renderThemeLabel();$('[data-s]').forEach(e=>{if(e.tagName!=='LI')img(e,+(e.dataset.s||"0"))});pjr()};
 });
@@ -335,8 +346,8 @@ $('.sk').forEach(b=>{
 
   function updateTabBounds() {
     const button = tabButtons[activeIndex];
-    targetLeft = button.offsetLeft + 6;
-    targetRight = button.offsetLeft + button.offsetWidth - 6;
+    targetLeft = button.offsetLeft;
+    targetRight = button.offsetLeft + button.offsetWidth;
   }
 
   function selectResidence(index: number, immediate = false) {
@@ -396,7 +407,7 @@ $('.sk').forEach(b=>{
     left += leftSpeed * step;
     right += rightSpeed * step;
     background.setAttribute("d",
-      `M0 56H${left - 14}Q${left} 56 ${left} 42V24Q${left} 6 ${left + 18} 6H${right - 18}Q${right} 6 ${right} 24V42Q${right} 56 ${right + 14} 56H${tabs.offsetWidth}V57H0Z`);
+      `M${left - 14} 56Q${left} 56 ${left} 42V24Q${left} 6 ${left + 18} 6H${right - 18}Q${right} 6 ${right} 24V42Q${right} 56 ${right + 14} 56Z`);
   });
   addEventListener("resize", () => {
     updateTabBounds();
@@ -409,6 +420,8 @@ $('.sk').forEach(b=>{
     updateTabBounds();
   });
   selectResidence(0, true);
+  // The active tab can move when the web font finishes loading.
+  void document.fonts.ready.then(updateTabBounds);
 }
 {const P: Array<[string,string,number]>=[['Educational University','A place for learning and growth.',23],['Hospital','Healthcare within easy reach.',24],['Clubhouse','A shared place to meet and unwind.',25],['Mini supermarket','Planned daily essentials, close to home.',26],['Gym','Planned health club and fitness space.',27]],ls=$1<HTMLOListElement>('.pjl'),cv=$1<HTMLCanvasElement>('.pjv canvas'),pv=$1<HTMLElement>('.pjv'),c=cv.getContext('2d')!,W=cv.width,H=cv.height,sm=document.createElement('canvas'),sc=sm.getContext('2d')!,ims:Record<string,HTMLImageElement>={};let cur=0,tg=-1,pf=0;ls.innerHTML=P.map((p,i)=>`<li><button class='pr' data-cur='view'><i>0${i+1}</i><b>${p[0]}</b><span>${p[1]}</span></button></li>`).join('');const rows=Array.from(ls.querySelectorAll<HTMLButtonElement>('.pr'));
 const renderNearbyRows = bindCopy(ls);

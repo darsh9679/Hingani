@@ -19,8 +19,12 @@ export function initializeNavigation(): void {
     setOpen(open);
     if (open) navigation.querySelector<HTMLAnchorElement>("#nv-links a")?.focus();
   });
-  navigation.querySelectorAll<HTMLAnchorElement>("ul a").forEach((link) => {
-    link.addEventListener("click", () => setOpen(false));
+  document.addEventListener("click", (event) => {
+    if (!navigation.classList.contains("open") || !(event.target instanceof Element)) return;
+    if (!toggle.contains(event.target) && !event.target.closest("#language-toggle")) setOpen(false);
+  });
+  navigation.addEventListener("focusout", (event) => {
+    if (event.relatedTarget instanceof Node && !navigation.contains(event.relatedTarget)) setOpen(false);
   });
   navigation.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !navigation.classList.contains("open")) return;

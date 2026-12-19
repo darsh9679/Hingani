@@ -23,7 +23,7 @@ export const marathi: Readonly<Record<string, string>> = {
   "Contact": "संपर्क",
   "Call Milton Solar": "मिल्टन सोलरला फोन करा",
   "Night": "रात्र",
-  "Dusk": "संध्याकाळ",
+  "Day": "दिवस",
   "Enquire": "चौकशी करा",
   "Open menu": "मेनू उघडा",
   "Close menu": "मेनू बंद करा",
