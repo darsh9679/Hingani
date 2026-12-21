@@ -16,7 +16,7 @@ interface EnquiryPayload {
 }
 
 type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-type EnquiryMode = "enquiry" | "brochure" | "brochure-ready";
+type EnquiryMode = "enquiry" | "brochure" | "brochure-confirmed";
 
 const all = <T extends Element = HTMLElement>(selector: string, context: ParentNode = document): T[] =>
   Array.from(context.querySelectorAll<T>(selector));
@@ -37,7 +37,9 @@ export function initializeForms(): void {
   if (zohoForm) {
     const returnUrl = formField<HTMLInputElement>(zohoForm, "returnURL");
     if (returnUrl) {
-      returnUrl.value = new URL("?enquiry=received#contact", window.location.href).href;
+      // Zoho resets the shared form after submission. Keep the redirect for later requests.
+      returnUrl.defaultValue = new URL("?enquiry=received#contact", window.location.href).href;
+      returnUrl.value = returnUrl.defaultValue;
     }
 
     const runtimeUrl = "https://crm.zoho.com/crm/javascript/webform-runtime.js";
@@ -121,31 +123,37 @@ export function initializeForms(): void {
   const enquiryTitle = first<HTMLElement>("#enq-title");
   const enquiryIntro = first<HTMLElement>(".zoho-enquiry .ct-fh p");
   const submitInput = first<HTMLInputElement>("#formsubmit");
-  const brochureDownload = first<HTMLAnchorElement>(".zoho-brochure-download");
+  const interest = first<HTMLSelectElement>("#LEADCF1");
+  const formContainer = first<HTMLElement>("#crmWebToEntityForm");
+  const brochureDone = first<HTMLButtonElement>(".brochure-done");
+  const confirmation = first<HTMLElement>("#enquiry-confirmation");
   const initialTitle = enquiryTitle?.textContent || "";
   const initialIntro = enquiryIntro?.textContent || "";
   const brochureRequestKey = "ms-brochure-requested";
   let enquiryMode: EnquiryMode = "enquiry";
+  let interestBeforeBrochure: string | undefined;
   let brochureSubmissionPending = false;
 
   const showEnquiryMode = (mode: EnquiryMode): void => {
     enquiryMode = mode;
-    const ready = mode === "brochure-ready";
     const requesting = mode === "brochure";
+    const confirmed = mode === "brochure-confirmed";
 
     if (enquiryTitle) {
-      enquiryTitle.textContent = translate(ready ? "Your brochure is ready" : requesting ? "Get the Hingani brochure" : initialTitle);
+      enquiryTitle.textContent = translate(confirmed ? "Thank you for your request" : requesting ? "Request the Hingani brochure" : initialTitle);
     }
     if (enquiryIntro) {
-      enquiryIntro.textContent = translate(ready
-        ? "Download a copy to explore the homes and planned amenities."
-        : requesting ? "Share your name and mobile number to download the PDF." : initialIntro);
+      enquiryIntro.textContent = translate(confirmed
+        ? "The Milton Solar team will send you the Hingani brochure separately."
+        : requesting ? "Share your name and mobile number. Our team will send you the brochure later." : initialIntro);
     }
-    if (submitInput) submitInput.value = translate(requesting ? "Submit and get brochure" : "Send enquiry");
-    if (zohoForm) zohoForm.hidden = ready;
-    if (brochureDownload) brochureDownload.hidden = !ready;
+    if (submitInput) submitInput.value = translate(requesting ? "Send request" : "Send enquiry");
+    if (formContainer) formContainer.hidden = confirmed;
+    if (brochureDone) brochureDone.hidden = !confirmed;
   };
-  showEnquiryMode(enquiryMode);
+  const syncInterest = (): void => showEnquiryMode(interest?.value === "Brochure" ? "brochure" : "enquiry");
+  syncInterest();
+  interest?.addEventListener("change", syncInterest);
   onLanguageChange(() => showEnquiryMode(enquiryMode));
 
   if (zohoForm) {
@@ -186,7 +194,7 @@ export function initializeForms(): void {
       return;
     }
     if (loadError) loadError.hidden = true;
-    rememberBrochureSubmission(enquiryMode === "brochure");
+    rememberBrochureSubmission(interest?.value === "Brochure");
   }, { capture: true });
 
   const autoPromptKey = "ms-enquiry-auto-prompted";
@@ -222,24 +230,32 @@ export function initializeForms(): void {
     target?.removeAttribute("autofocus");
   };
 
-  const revealBrochure = (): void => {
+  const confirmBrochureRequest = (): void => {
     rememberBrochureSubmission(false);
     if (splash) splash.style.display = "none";
-    showEnquiryMode("brochure-ready");
+    showEnquiryMode("brochure-confirmed");
     openEnquiry(false);
-    brochureDownload?.focus({ preventScroll: true });
+    brochureDone?.focus();
   };
+  brochureDone?.addEventListener("click", () => enquiryDialog?.close());
 
   if (splash) {
     // Zoho displays this element after accepting a splash-message submission.
     new MutationObserver(() => {
-      if (brochureSubmissionPending && splash.style.display !== "none") revealBrochure();
+      if (brochureSubmissionPending && splash.style.display !== "none") confirmBrochureRequest();
     }).observe(splash, { attributes: true, attributeFilter: ["style"] });
   }
 
   const returnEnquiryToContact = (): void => {
     if (!enquiryPanel || !enquiryPlaceholder) return;
-    showEnquiryMode("enquiry");
+    // The popup shares the contact form. Undo its preselection if the visitor cancels.
+    if (interest?.value === "Brochure") {
+      if (enquiryMode === "brochure-confirmed") interest.value = "-None-";
+      else if (interestBeforeBrochure !== undefined) interest.value = interestBeforeBrochure;
+    }
+    interestBeforeBrochure = undefined;
+    syncInterest();
+    if (confirmation) confirmation.hidden = true;
     if (loadError) loadError.hidden = true;
     enquiryPlaceholder.after(enquiryPanel);
     enquiryPlaceholder.hidden = true;
@@ -262,9 +278,8 @@ export function initializeForms(): void {
     } catch {
       // Without storage, the regular enquiry confirmation can still be shown.
     }
-    if (brochureReturn) revealBrochure();
+    if (brochureReturn) confirmBrochureRequest();
     else {
-      const confirmation = first<HTMLElement>("#enquiry-confirmation");
       if (confirmation) confirmation.hidden = false;
       openEnquiry(false);
     }
@@ -298,18 +313,16 @@ export function initializeForms(): void {
     if (!enquiryTrigger || !enquiryDialog) return;
 
     event.preventDefault();
-    if (enquiryTrigger.dataset.enq === "Brochure") {
-      showEnquiryMode("brochure");
-      openEnquiry();
-      return;
-    }
-    const interest = first<HTMLSelectElement>("#LEADCF1");
-    if (interest && interest.value === "-None-") {
+    if (interest && enquiryTrigger.dataset.enq === "Brochure") {
+      interestBeforeBrochure = interest.value;
+      interest.value = "Brochure";
+    } else if (interest && interest.value === "-None-") {
       const category = enquiryTrigger.dataset.enq?.toLowerCase() || "";
       if (category.includes("ews")) interest.value = "EWS row home";
       else if (category.includes("lig")) interest.value = "LIG apartment (G+3)";
       else if (category.includes("amenities")) interest.value = "Amenities / general enquiry";
     }
+    syncInterest();
     openEnquiry();
   });
 

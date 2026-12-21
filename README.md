@@ -20,7 +20,7 @@ npm run preview
 
 Copy `.env.example` to `.env.local` to configure the sales phone or override the default Hingani WhatsApp number (`+91 81044 16245`).
 
-The contact and brochure forms use the same Zoho CRM webform. In Zoho, register the deployed website as a Form Location URL and keep **Splash Message** as the action on submission. The brochure link appears after Zoho confirms the enquiry.
+The contact and brochure forms use the same Zoho CRM webform. In Zoho, register the deployed website as a Form Location URL and keep **Splash Message** as the action on submission. Add `Brochure` to the optional **Interested In** picklist on the Standard Leads layout. Both languages submit this value in `LEADCF1` when a visitor requests a brochure. After Zoho confirms a brochure request, the website thanks the visitor. The Milton Solar team sends the brochure separately. Keep the PDF outside `public/` so it stays out of the website build.
 
 The existing event names (`data-ev`) are retained for future GTM, GA4, Google Ads, and Meta Pixel wiring. `VITE_GA_ID` remains optional and loads only after analytics consent.
 

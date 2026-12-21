@@ -567,9 +567,9 @@ html:has(dialog[open]){overflow:hidden}
 .lt-head .big{max-width:11ch;margin:0}
 .lt-intro{max-width:34ch;color:var(--mute);font-size:14px;line-height:1.7}
 .lt-brochure{margin-top:16px}
-.lt-brochure,.zoho-brochure-download{min-height:44px;background:var(--action-dark);color:#fff;font-size:13px;font-weight:700}
-.lt-brochure:hover,.zoho-brochure-download:hover{background:var(--action-hover)}
-.zoho-brochure-download{align-self:flex-start}
+.lt-brochure,.brochure-done{min-height:44px;background:var(--action-dark);color:#fff;font-size:13px;font-weight:700}
+.lt-brochure:hover,.brochure-done:hover{background:var(--action-hover)}
+.brochure-done{align-self:flex-start}
 .lq{max-width:1240px;margin-left:auto}
 .tb{padding:0 clamp(12px,3vw,36px)}
 .tb button{max-width:100px;min-height:56px}

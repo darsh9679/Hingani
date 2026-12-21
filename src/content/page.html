@@ -60,7 +60,7 @@
 <button class="pn im" data-s="36" data-cur="view" aria-expanded="false"><span>Balcony</span><em><b>Balcony</b>A 2′6″ × 8′ side balcony brings daylight and fresh air.</em></button>
 <button class="pn im" data-s="37" data-cur="view" aria-expanded="false"><span>Utility</span><em><b>Utility</b>A 7′ × 4′ utility nook for laundry and household storage.</em></button>
 </div></section>
-<section class='lt' id='residence-types'><div class='lt-head'><div><p class='t'>The collection</p><h2 class='big rv'>Designed for Every Way of Living</h2></div><div class="lt-intro"><p>Explore homes and shared spaces designed to bring comfort, convenience and connection into everyday life.</p><button class="pill lt-brochure" type="button" data-enq="Brochure" data-ev="brochure_request">Download brochure <span aria-hidden="true">↓</span></button></div></div><div class='lq'><svg class='bm' aria-hidden='true'><path/></svg><div class='tb' role='tablist' aria-label='Residence types'></div><div class='tp' id='residence-panel' role='tabpanel'></div></div></section>
+<section class='lt' id='residence-types'><div class='lt-head'><div><p class='t'>The collection</p><h2 class='big rv'>Designed for Every Way of Living</h2></div><div class="lt-intro"><p>Explore homes and shared spaces designed to bring comfort, convenience and connection into everyday life.</p><button class="pill lt-brochure" type="button" data-enq="Brochure" data-ev="brochure_request">Request brochure <span aria-hidden="true">→</span></button></div></div><div class='lq'><svg class='bm' aria-hidden='true'><path/></svg><div class='tb' role='tablist' aria-label='Residence types'></div><div class='tp' id='residence-panel' role='tabpanel'></div></div></section>
 <section class="pp" id="price"><div><p class="t">Price &amp; payment plan</p><h2 class="big rv">Know your price before you visit.</h2><p>Share your number and our team will send the current price list, payment plan and a PMAY-U 2.0 eligibility check for your household.</p></div><div class="pp-a"><ul><li>Price list</li><li>Payment plan</li><li>PMAY eligibility check</li><li>Home-loan guidance</li></ul><button class="pill" type="button" data-enq="Price list" data-ev="price_cta">Get price details <span>→</span></button></div></section><section class="dk pj" id="projects"><div class="pjw"><div class="pj-intro"><p class="t">Community &amp; nearby essentials</p><h2 class="big rv">Everyday life, within reach.</h2><p>Nearby education and healthcare sit alongside planned community, convenience and wellness spaces around Hingani.</p></div><div class="pjv"><canvas width="1200" height="760" role="img" aria-label="Township amenities and nearby essentials"></canvas><p class="pjc"></p></div><ol class="pjl"></ol></div></section><section class="tg" id="amenities"><div class="tg-head"><div><p class="t">Everyday amenities</p><h2 class="big rv">Life inside the plan.</h2></div><p>Shared places to move, play and spend time outdoors, woven into the rhythm of the neighborhood. Planned spaces also include a supermarket, a 30-seater mini theatre and a health club.</p></div><div class="tc" role="region" aria-roledescription="carousel" aria-label="Township amenities" tabindex="0"></div><div class="amenity-controls"><span>Drag or use arrow keys</span><div class="amenity-dots" role="group" aria-label="Choose an amenity"></div></div></section>
 <section class="mp" id="master-plan" aria-labelledby="mp-title">
   <div class="mp-layout">
@@ -146,7 +146,16 @@
 </div>
 <div class="zcwf_row zoho-interest">
   <div class="zcwf_col_lab"><label for="LEADCF1">Interested in <span class="zoho-optional">(optional)</span></label></div>
-  <div class="zcwf_col_fld"><select class="zcwf_col_fld_slt" id="LEADCF1" name="LEADCF1" data-wf-change="addAriaSelected7723618000000737052"><option value="-None-">Select an option</option><option value="LIG apartment (G+3)">LIG apartment (G+3)</option><option value="EWS row home">EWS row home</option><option value="Amenities / general enquiry">Amenities / general enquiry</option><option value="Not sure yet">Not sure yet</option></select></div>
+  <div class="zcwf_col_fld">
+    <select class="zcwf_col_fld_slt" id="LEADCF1" name="LEADCF1" data-wf-change="addAriaSelected7723618000000737052">
+      <option value="-None-">Select an option</option>
+      <option value="LIG apartment (G+3)">LIG apartment (G+3)</option>
+      <option value="EWS row home">EWS row home</option>
+      <option value="Amenities / general enquiry">Amenities / general enquiry</option>
+      <option value="Brochure">Brochure</option>
+      <option value="Not sure yet">Not sure yet</option>
+    </select>
+  </div>
 </div>
 <div class="zcwf_row zoho-consent">
   <div class="zcwf_col_lab"><label for="LEADCF52">I agree to be contacted by Milton Solar LLP by phone, SMS or WhatsApp. <span class="zoho-required" aria-hidden="true">*</span></label></div>
@@ -166,7 +175,7 @@
 </div>
 <p class="zoho-confirmation" id="enquiry-confirmation" role="status" hidden>Thank you. Your enquiry has been sent to the Milton Solar team.</p>
 <p class="zoho-confirmation" id="enquiry-load-error" role="alert" hidden>The enquiry form is still loading. If it doesn’t open, refresh the page and try again.</p>
-<a class="pill zoho-brochure-download" href="%BASE_URL%assets/hingani-township-brochure.pdf" download data-ev="brochure_download" hidden>Download PDF <span aria-hidden="true">↓</span></a>
+<button class="pill brochure-done" type="button" hidden>Done</button>
 </div>
 <div class="ct-card">
 <div class="ct-top"><p class="ct-eyebrow">Sales &amp; site office</p><h2 id="contact-title">Milton Solar LLP</h2></div>
